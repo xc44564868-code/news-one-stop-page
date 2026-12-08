@@ -1,0 +1,1724 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>news-one-stop · 一站式选题与标题</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --paper: #eef0f2;
+  --sheet: #fbfcfd;
+  --ink: #16202b;
+  --muted: #5b6673;
+  --rule: #d5dae0;
+  --pencil: #c2361f;
+  --pencil-soft: #f6dcd6;
+  --auto: #1d5c96;
+  --auto-soft: #dceaf7;
+  --ok: #266b43;
+  --ok-soft: #dcefe3;
+  --warn: #8f6005;
+  --warn-soft: #f5ead0;
+  --bad: #a3392b;
+  --bad-soft: #f3dcd8;
+  --lego: #5d3ea8;
+  --lego-soft: #ebe5fa;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11151a; --sheet: #192028; --ink: #e8ebef; --muted: #9aa5b1; --rule: #2b3540;
+    --pencil: #ff6b57; --pencil-soft: #3a211d; --auto: #6cb4f5; --auto-soft: #1b2e40;
+    --ok: #6fcf97; --ok-soft: #1c3226; --warn: #e6b84f; --warn-soft: #362c14;
+    --bad: #ff8a7a; --bad-soft: #3a201c; --lego: #b9a4f7; --lego-soft: #292042;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); padding-block: 14px 92px; }
+
+header.top { background: var(--paper); padding-block: 4px 6px; display: grid; gap: 7px; }
+nav.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); padding-block: 6px 8px; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; }
+.brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.brand h1 { font-family: var(--serif); font-weight: 800; font-size: 22px; letter-spacing: 0.03em; margin: 0; }
+.brand h1 small { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--pencil); margin-left: 6px; vertical-align: middle; }
+.head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tally { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tally b { color: var(--ink); font-weight: 600; }
+.mini-btn { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.mini-btn.accent { border-color: var(--pencil); color: var(--pencil); font-weight: 600; }
+.mini-btn:active { opacity: 0.7; }
+
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.row.hscroll { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+.row.hscroll::-webkit-scrollbar { display: none; }
+.row.hscroll > * { flex: 0 0 auto; white-space: nowrap; }
+[hidden] { display: none !important; }
+
+.chip { font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip.date { font-family: var(--mono); font-size: 12px; }
+.chip.date .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); margin-left: 4px; vertical-align: middle; }
+.pool-tab { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 13px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.pool-tab[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pool-tab.auto[aria-pressed="true"] { background: var(--auto); border-color: var(--auto); color: #fff; }
+.pool-tab .cnt { font-family: var(--mono); font-size: 12px; opacity: 0.8; margin-left: 4px; font-weight: 400; }
+
+.banner { margin-top: 8px; border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.banner.auto-bar { background: var(--auto-soft); border: 1px solid var(--auto); }
+.banner.top-bar { background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--rule)); }
+.banner small { color: var(--muted); display: block; font-size: 12px; }
+.banner button { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 6px; cursor: pointer; border: 1px solid currentColor; background: var(--sheet); color: var(--ink); }
+.banner.auto-bar button { background: var(--auto); border-color: var(--auto); color: #fff; }
+.banner.top-bar button { background: var(--ok); border-color: var(--ok); color: #fff; }
+.banner button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.setup { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 10px; margin-top: 12px; }
+.setup h2 { font-family: var(--serif); font-size: 17px; margin: 0; }
+.setup p { margin: 0; font-size: 13px; color: var(--muted); }
+.setup label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; }
+.setup input { font: inherit; font-family: var(--mono); font-size: 13px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); width: 100%; }
+.btn-primary { font: inherit; font-size: 14px; font-weight: 600; padding: 7px 16px; border-radius: 7px; border: 1px solid var(--pencil); background: var(--pencil); color: #fff; cursor: pointer; }
+.btn-sec { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 7px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+
+main { display: grid; gap: 12px; margin-top: 12px; }
+.empty { background: var(--sheet); border: 1px dashed var(--rule); border-radius: 10px; padding: 26px 18px; color: var(--muted); text-align: center; }
+.empty h2 { font-family: var(--serif); color: var(--ink); font-size: 17px; margin: 0 0 6px; }
+
+article.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 11px; padding: 14px 14px 12px; display: grid; gap: 8px; min-width: 0; }
+article.card.use { border-color: var(--pencil); box-shadow: inset 4px 0 0 var(--pencil); }
+article.card.auto-item.use { border-color: var(--auto); box-shadow: inset 4px 0 0 var(--auto); }
+article.card.skip { opacity: 0.56; padding-block: 10px; gap: 6px; }
+
+.slug { display: flex; flex-wrap: wrap; gap: 5px 7px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.slug .no { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+.tag { font-size: 11.5px; padding: 1px 7px; border-radius: 4px; background: var(--paper); color: var(--muted); }
+.tag.top { background: var(--pencil-soft); color: var(--pencil); font-weight: 600; }
+.tag.split { background: var(--lego-soft); color: var(--lego); font-weight: 600; }
+.tag.series { background: var(--auto-soft); color: var(--auto); }
+.tag.warn { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+.tag.reroll { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.custom { background: var(--lego-soft); color: var(--lego); }
+.zh { font-family: var(--mono); font-size: 11.5px; padding: 1px 7px; border-radius: 4px; }
+.zh.orphan { background: var(--ok-soft); color: var(--ok); }
+.zh.angle { background: var(--warn-soft); color: var(--warn); }
+.zh.stale { background: var(--bad-soft); color: var(--bad); }
+.zh.hot { background: var(--auto-soft); color: var(--auto); }
+
+/* 透明选题导语：2 秒看懂新闻 */
+h2.brief-title { font-family: var(--sans); font-weight: 600; font-size: 16.5px; line-height: 1.45; margin: 0; color: var(--ink); }
+article.card.use h2.brief-title { font-size: 14px; color: var(--muted); font-weight: 500; }
+article.card.skip h2.brief-title { font-size: 14px; text-decoration: line-through; text-decoration-color: var(--rule); }
+.preview-hook { font-family: var(--serif); font-size: 15.5px; color: var(--ink); background: var(--paper); border-left: 3px solid var(--ok); padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 0; }
+.preview-hook small { font-family: var(--sans); font-size: 11px; color: var(--ok); font-weight: 600; margin-right: 6px; }
+
+.meta { font-size: 12px; color: var(--muted); }
+.meta span + span::before { content: " · "; color: var(--rule); }
+details.story summary { cursor: pointer; font-size: 12.5px; color: var(--muted); user-select: none; }
+details.story p { margin: 5px 0 0; font-size: 13.5px; white-space: pre-wrap; color: var(--ink); background: var(--paper); padding: 8px 10px; border-radius: 6px; }
+.sources { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; }
+.sources a { color: var(--auto); text-decoration: none; border-bottom: 1px dashed color-mix(in srgb, var(--auto) 50%, transparent); word-break: break-all; }
+.src-pick { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted); cursor: pointer; }
+.src-pick.active { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+
+/* 操作行：大拇指友好 */
+.actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; padding-top: 2px; }
+.act-btn { font: inherit; font-size: 14px; font-weight: 600; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; min-height: 36px; }
+.act-btn.use[aria-pressed="true"] { background: var(--pencil); border-color: var(--pencil); color: #fff; }
+article.card.auto-item .act-btn.use[aria-pressed="true"] { background: var(--auto); border-color: var(--auto); color: #fff; }
+.act-btn.skip[aria-pressed="true"] { background: var(--muted); border-color: var(--muted); color: var(--sheet); }
+.grade-btn { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted); cursor: pointer; min-height: 36px; }
+.grade-btn[aria-pressed="true"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.saved { font-size: 11.5px; color: var(--muted); margin-left: auto; }
+.saved.err { color: var(--bad); }
+
+/* 拒选一键胶囊 */
+.skip-reasons { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.skip-pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted); cursor: pointer; }
+.skip-pill[aria-pressed="true"] { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); font-weight: 600; }
+
+/* V2.0 标题点选抽屉（采用后展开，绝无AI写作说教） */
+.title-drawer { border-top: 1px dashed var(--rule); padding-top: 10px; display: grid; gap: 8px; }
+.td-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.td-head b { color: var(--pencil); font-size: 12.5px; }
+.td-tools { display: flex; gap: 5px; flex-wrap: wrap; }
+.td-tool { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; }
+.td-tool[aria-pressed="true"] { background: var(--lego-soft); border-color: var(--lego); color: var(--lego); font-weight: 600; }
+
+.selected-banner { background: var(--pencil-soft); border: 1px solid color-mix(in srgb, var(--pencil) 40%, transparent); border-radius: 8px; padding: 7px 10px; display: grid; gap: 4px; }
+.selected-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-family: var(--serif); font-size: 16.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.selected-line .rm { font-family: var(--sans); font-size: 11px; color: var(--bad); background: none; border: none; cursor: pointer; padding: 2px 5px; flex: 0 0 auto; }
+.selected-sub { font-size: 11px; color: var(--pencil); font-family: var(--mono); }
+
+.cand-list { display: grid; gap: 6px; }
+.cand-btn { width: 100%; text-align: left; font: inherit; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 8px; padding: 9px 11px; cursor: pointer; display: grid; gap: 4px; color: var(--ink); }
+.cand-btn.picked { background: color-mix(in srgb, var(--pencil-soft) 55%, var(--sheet)); border-color: var(--pencil); }
+article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--auto-soft) 60%, var(--sheet)); border-color: var(--auto); }
+.cand-text { font-family: var(--serif); font-size: 16px; line-height: 1.42; font-weight: 600; }
+.cand-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.cand-meta .star { color: var(--pencil); font-weight: 600; font-family: var(--sans); }
+.cand-meta .bdg { background: var(--sheet); border: 1px solid var(--rule); padding: 0 5px; border-radius: 4px; font-family: var(--sans); }
+
+/* 三段乐高拼装器 */
+.sub-panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
+.sub-panel.lego { border-color: color-mix(in srgb, var(--lego) 45%, var(--rule)); }
+.lego-row { display: grid; gap: 4px; }
+.lego-label { font-size: 11.5px; color: var(--lego); font-weight: 600; }
+.lego-chips { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
+.lego-chips::-webkit-scrollbar { display: none; }
+.lego-chip { flex: 0 0 auto; white-space: nowrap; font-family: var(--serif); font-size: 14px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.lego-chip[aria-pressed="true"] { background: var(--lego); border-color: var(--lego); color: #fff; }
+.lego-preview { background: var(--sheet); border: 1px dashed var(--lego); border-radius: 7px; padding: 8px 10px; font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--ink); min-height: 2.2em; }
+.lego-foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 12px; }
+
+.edit-box textarea, .edit-box input { width: 100%; font-family: var(--serif); font-size: 16px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 7px; background: var(--sheet); color: var(--ink); }
+.edit-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+/* 写作说明胶囊 + 单条一键复制给写稿AI（绝不进甲方导出） */
+.brief-box { background: color-mix(in srgb, var(--auto-soft) 38%, var(--paper)); border: 1px solid color-mix(in srgb, var(--auto) 32%, var(--rule)); border-radius: 8px; padding: 9px 10px; display: grid; gap: 7px; }
+.brief-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--auto); font-weight: 600; }
+.brief-hd small { font-weight: 400; color: var(--muted); }
+.brief-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.bpill { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.bpill[aria-pressed="true"] { background: var(--auto); border-color: var(--auto); color: #fff; font-weight: 600; }
+.bpill.quick { border-style: dashed; font-size: 11.5px; color: var(--muted); }
+.bpill.quick[aria-pressed="true"] { border-style: solid; color: #fff; }
+.brief-ta { width: 100%; font-family: var(--sans); font-size: 13.5px; line-height: 1.5; padding: 7px 9px; border: 1px solid var(--rule); border-radius: 7px; background: var(--sheet); color: var(--ink); resize: vertical; }
+.copy-ai-btn { width: 100%; font: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--auto); background: var(--auto); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.copy-ai-btn:active { opacity: 0.78; }
+
+/* 底部悬浮双胶囊 */
+.dock { position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; justify-content: center; gap: 8px; padding-inline: 12px; pointer-events: none; }
+.dock > button { pointer-events: auto; border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; padding: 10px 18px; display: flex; align-items: center; gap: 6px; border: 1px solid transparent; }
+.dock-export { background: var(--pencil); color: #fff; }
+.dock-export:disabled { opacity: 0.55; }
+.dock-top { background: color-mix(in srgb, var(--sheet) 94%, transparent); color: var(--ink); border-color: var(--rule) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-family: var(--mono); font-size: 12px !important; padding: 10px 13px !important; }
+
+/* 弹窗 / 底部抽屉（导出台 + 加临时链接） */
+.modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(10, 14, 20, 0.58); display: flex; align-items: flex-end; justify-content: center; }
+@media (min-width: 721px) { .modal-bg { align-items: center; padding: 20px; } }
+.modal { width: 100%; max-width: 760px; max-height: 90dvh; background: var(--sheet); border-radius: 16px 16px 0 0; border: 1px solid var(--rule); display: flex; flex-direction: column; overflow: hidden; }
+@media (min-width: 721px) { .modal { border-radius: 14px; } }
+.modal-hd { padding: 13px 16px; border-bottom: 1px solid var(--rule); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.modal-hd h3 { margin: 0; font-family: var(--serif); font-size: 18px; }
+.modal-bd { padding: 12px 16px; overflow-y: auto; display: grid; gap: 12px; -webkit-overflow-scrolling: touch; }
+.modal-ft { padding: 11px 16px calc(11px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--rule); display: flex; gap: 8px; flex-wrap: wrap; background: var(--sheet); }
+.modal-ft button { flex: 1 1 120px; padding: 10px 12px; border-radius: 8px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.btn-dl-md { background: var(--pencil); border: 1px solid var(--pencil); color: #fff; }
+.btn-copy { background: var(--ink); border: 1px solid var(--ink); color: var(--paper); }
+.btn-dl-docx { background: var(--auto-soft); border: 1px solid var(--auto); color: var(--auto); }
+
+.exp-health { font-size: 12.5px; padding: 7px 10px; border-radius: 7px; }
+.exp-health.ok { background: var(--ok-soft); color: var(--ok); }
+.exp-health.warn { background: var(--bad-soft); color: var(--bad); }
+.exp-opts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--muted); }
+.exp-opts label { display: inline-flex; align-items: center; gap: 4px; background: var(--paper); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--rule); cursor: pointer; color: var(--ink); }
+.order-list { display: grid; gap: 6px; max-height: 36dvh; overflow-y: auto; }
+.order-row { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 9px; }
+.order-num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--pencil); min-width: 24px; }
+.order-info { flex: 1 1 auto; min-width: 0; }
+.order-info .ot { font-family: var(--serif); font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-info .ou { font-family: var(--mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-info .ou.bad { color: var(--bad); font-weight: 600; }
+.order-btns { display: flex; gap: 3px; flex: 0 0 auto; }
+.order-btns button { font-size: 12px; padding: 4px 7px; border-radius: 5px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.exp-preview { width: 100%; min-height: 150px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; padding: 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); resize: vertical; }
+
+.status { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+.status.err { color: var(--bad); }
+.toast { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 80; background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 999px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .18s; }
+.toast.show { opacity: 1; }
+
+@media (max-width: 720px) {
+  header.top, nav.controls { position: static; }
+  .wrap { padding-inline: max(10px, env(safe-area-inset-left, 0px)); padding-block: 8px 92px; }
+  .brand h1 { font-size: 20px; }
+  article.card { padding: 12px 11px 11px; }
+  .cand-text { font-size: 15.5px; }
+  .selected-line { font-size: 15.5px; }
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+  <header class="top" id="top-header">
+    <div class="brand">
+      <h1>选题一站通<small>V2.0</small></h1>
+      <div class="head-right">
+        <button class="mini-btn accent" id="btn-add-link" type="button">+ 加链接</button>
+        <button class="mini-btn" id="btn-refresh" type="button">↻ 刷新</button>
+        <button class="mini-btn" id="btn-setup" type="button" hidden>⚙ 密钥</button>
+      </div>
+    </div>
+    <div class="tally" id="tally">等待数据…</div>
+    <div class="row hscroll" id="days" aria-label="日期"></div>
+  </header>
+
+  <nav class="controls" id="controls" aria-label="选题池与筛选">
+    <div class="row hscroll" id="pools" aria-label="选题池" hidden></div>
+    <div class="row hscroll" id="filters" aria-label="筛选"></div>
+  </nav>
+
+  <div class="banner top-bar" id="top-pick-bar" hidden>
+    <div>
+      <strong id="tp-bar-title">AI 预选 Top 套餐已就绪</strong>
+      <small id="tp-bar-sub">一键预选并自动套用 V2.0 主推 #1，再划掉不想要的即可</small>
+    </div>
+    <button id="btn-apply-top" type="button">一键预选</button>
+  </div>
+
+  <div class="banner auto-bar" id="auto-bar" hidden>
+    <div id="auto-bar-info"></div>
+    <button id="btn-confirm-auto" type="button">确认已选，交给 Bot</button>
+  </div>
+
+  <section class="setup" id="setup" hidden>
+    <h2>连接私有选题库</h2>
+    <p>纯静态网页壳，数据与批注存于你的 GitHub 私有仓库。Token 仅保存在当前浏览器本地。</p>
+    <div>
+      <label for="inp-token">GitHub Token（需勾选私有库 Contents 读写）</label>
+      <input id="inp-token" type="password" placeholder="github_pat_... 或 ghp_..." autocomplete="off" spellcheck="false">
+    </div>
+    <div>
+      <label for="inp-repo">私有数据仓库（owner/repo）</label>
+      <input id="inp-repo" type="text" value="xc44564868-code/news-one-stop" spellcheck="false">
+    </div>
+    <div class="row">
+      <button class="btn-primary" id="btn-save-cfg" type="button">验证并连接</button>
+      <button class="btn-sec" id="btn-cancel-cfg" type="button" hidden>收起</button>
+    </div>
+  </section>
+
+  <p class="status" id="status" hidden></p>
+  <main id="list">
+    <div class="empty">
+      <h2>正在加载选题…</h2>
+      <p>支持单手点选「采用 / 不要」、点选 V2.0 爆款标题、三段乐高 3 秒拼标题，以及一键导出甲方纯净版 <code>.md</code> / <code>.docx</code>。</p>
+    </div>
+  </main>
+</div>
+
+<div class="dock">
+  <button class="dock-export" id="btn-open-export" type="button">📋 导出甲方 .md (<span id="dock-cnt">0</span>)</button>
+  <button class="dock-top" id="btn-scroll-top" type="button"><span id="dock-rem">剩 0</span> · ↑</button>
+</div>
+
+<!-- 甲方纯净导出抽屉 -->
+<div class="modal-bg" id="export-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="导出甲方纯净清单">
+    <div class="modal-hd">
+      <h3>导出甲方纯净清单（无 AI 说明）</h3>
+      <button class="mini-btn" id="btn-close-export" type="button">✕ 关闭</button>
+    </div>
+    <div class="modal-bd">
+      <div class="exp-health ok" id="exp-health">检查中…</div>
+      <div class="exp-opts">
+        <label><input type="radio" name="exp-pool" value="manual" checked> 仅手动池</label>
+        <label><input type="radio" name="exp-pool" value="all"> 全部已选</label>
+        <label><input type="radio" name="exp-pool" value="auto"> 仅自动池</label>
+        <label><input type="checkbox" id="opt-split-multi"> 同条2标题拆成两号</label>
+        <label><input type="checkbox" id="opt-blank-line"> 条间加空行</label>
+        <label><input type="checkbox" id="opt-inc-notes"> 附带手写备注</label>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">调整交付顺序（编号自动重排并保存）：</div>
+        <div class="order-list" id="order-list"></div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">纯净输出预览（严格 <code>1、标题</code> + <code>直链</code>）：</div>
+        <textarea class="exp-preview" id="exp-preview" readonly spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-dl-md" id="btn-dl-md" type="button">📥 下载 .md</button>
+      <button class="btn-copy" id="btn-copy-md" type="button">📋 一键复制</button>
+      <button class="btn-dl-docx" id="btn-dl-docx" type="button">📄 下载 Word</button>
+    </div>
+  </div>
+</div>
+
+<!-- 临时加链接弹窗 -->
+<div class="modal-bg" id="add-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="添加临时新闻链接">
+    <div class="modal-hd">
+      <h3>+ 塞一条临时链接</h3>
+      <button class="mini-btn" id="btn-close-add" type="button">✕ 关闭</button>
+    </div>
+    <div class="modal-bd">
+      <div class="setup" style="margin:0;border:none;padding:0;">
+        <div>
+          <label for="add-url">原始新闻链接（必填，直接贴 URL）</label>
+          <input id="add-url" type="url" placeholder="https://..." spellcheck="false">
+        </div>
+        <div>
+          <label for="add-title">定稿标题（选填；留空则标记「待算标题」，后台补齐）</label>
+          <input id="add-title" type="text" placeholder="可现在写好直接进甲方导出，也可留空" style="font-family:var(--serif);font-size:15px;">
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-dl-md" id="btn-submit-add" type="button">✓ 加入今日已采用</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DEFAULT_REPO = "xc44564868-code/news-one-stop";
+  const DEFAULT_BRANCH = "main";
+  const LS_TOKEN = "onestop_gh_token";
+  const LS_REPO = "onestop_gh_repo";
+  const DIRTY_PREFIX = "onestop_dirty_";
+  const DIRTY_NEW_PREFIX = "onestop_new_";
+  const DIRTY_META_PREFIX = "onestop_meta_";
+  const KIND_ORDER = ["孤儿时政", "热点冷门角度", "战场离奇事", "俄乌本土战况", "日本稀土", "国际热点", "临时加题"];
+  const SKIP_REASONS = ["撞题", "敏感", "太水", "老调"];
+  const REROLL_DIRS = ["更藏一点", "狠蹭中国", "冒号原话", "冷峻白描", "更短更狠"];
+  const QUICK_BRIEF_PILLS = ["立场完全站中国", "少提中国", "批评讽刺美日", "批欧洲窝囊", "立场偏俄", "多讲前因后果", "突出战略意义"];
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function isRedirectUrl(u) {
+    if (!u) return false;
+    try {
+      const p = new URL(u.trim());
+      const h = p.hostname.toLowerCase();
+      if (h === "news.google.com" || h.endsWith(".news.google.com")) return true;
+      if (h === "news.url.google.com" || h === "vertexaisearch.cloud.google.com") return true;
+      if ((h === "google.com" || h === "www.google.com") && p.pathname.startsWith("/url")) return true;
+      if (h === "t.co" || h === "bit.ly" || h === "tinyurl.com") return true;
+      return false;
+    } catch (_) {
+      return String(u).includes("news.google.com");
+    }
+  }
+
+  function getDirectSources(it) {
+    const all = Array.isArray(it.sources) ? it.sources : [];
+    const direct = all.filter(s => s && s.url && !isRedirectUrl(s.url));
+    return direct.length ? direct : all.filter(s => s && s.url);
+  }
+
+  function bestUrl(it) {
+    const pu = (it.primaryUrl || "").trim();
+    if (pu && !isRedirectUrl(pu)) return { url: pu, isRedir: false };
+    const all = Array.isArray(it.sources) ? it.sources : [];
+    for (const s of all) {
+      const u = (s && s.url || "").trim();
+      if (u && !isRedirectUrl(u)) return { url: u, isRedir: false };
+    }
+    if (pu) return { url: pu, isRedir: isRedirectUrl(pu) };
+    if (all[0] && all[0].url) {
+      const u = all[0].url.trim();
+      return { url: u, isRedir: isRedirectUrl(u) };
+    }
+    return { url: "", isRedir: false };
+  }
+
+  function shortHost(u) {
+    try { return new URL(u).hostname.replace(/^www\./, ""); } catch (_) { return u.slice(0, 30); }
+  }
+
+  function shortDateTag(day) {
+    const m = /^(\d{4})-0?(\d{1,2})-0?(\d{1,2})$/.exec(day || "");
+    return m ? `${m[2]}.${m[3]}` : (day || "今日");
+  }
+
+  function getCandidates(it) {
+    const tp = it && it.titlePack;
+    if (!tp || !Array.isArray(tp.candidates)) return [];
+    return tp.candidates.map((c, idx) => {
+      if (typeof c === "string") return { rank: idx + 1, text: c, tag: idx < 2 ? "主推" : "备选", chars: c.length, badges: [] };
+      return {
+        rank: c.rank || idx + 1,
+        text: (c.text || c.title || "").trim(),
+        tag: c.tag || (idx < 2 ? "主推" : "备选"),
+        chars: c.chars || (c.text || "").length,
+        badges: Array.isArray(c.badges) ? c.badges : [],
+      };
+    }).filter(c => c.text);
+  }
+
+  function getLego(it) {
+    const tp = it && it.titlePack;
+    if (tp && tp.lego && Array.isArray(tp.lego.heads) && tp.lego.heads.length && Array.isArray(tp.lego.tails) && tp.lego.tails.length) {
+      return { heads: tp.lego.heads, mids: tp.lego.mids || [], tails: tp.lego.tails };
+    }
+    const cands = getCandidates(it);
+    const h = [], m = [], t = [];
+    const sh = new Set(), sm = new Set(), st = new Set();
+    cands.forEach(c => {
+      const parts = c.text.split(/[，,：:！？!?；;]/).map(x => x.trim()).filter(Boolean);
+      if (parts.length < 2) return;
+      const p0 = parts[0];
+      let pLast = parts[parts.length - 1];
+      if (/[？?]$/.test(c.text) && !/[？?]$/.test(pLast)) pLast += "？";
+      const pMid = parts.length >= 3 ? parts.slice(1, -1).join("，") : "";
+      if (p0 && !sh.has(p0)) { sh.add(p0); h.push(p0); }
+      if (pMid && !sm.has(pMid)) { sm.add(pMid); m.push(pMid); }
+      if (pLast && !st.has(pLast)) { st.add(pLast); t.push(pLast); }
+    });
+    return { heads: h.slice(0, 6), mids: m.slice(0, 6), tails: t.slice(0, 6) };
+  }
+
+  function getAllDirectUrls(it) {
+    const out = [];
+    const seen = new Set();
+    const pu = (it.primaryUrl || "").trim();
+    if (pu && !isRedirectUrl(pu) && !seen.has(pu)) { seen.add(pu); out.push(pu); }
+    (Array.isArray(it.sources) ? it.sources : []).forEach(s => {
+      const u = (s && s.url || "").trim();
+      if (u && !isRedirectUrl(u) && !seen.has(u)) { seen.add(u); out.push(u); }
+    });
+    if (!out.length) {
+      if (pu) out.push(pu);
+      else if (Array.isArray(it.sources) && it.sources[0] && it.sources[0].url) out.push(it.sources[0].url.trim());
+    }
+    return out;
+  }
+
+  function getBriefConfig(it) {
+    const raw = it && it.titlePack && it.titlePack.brief;
+    const basePills = (raw && Array.isArray(raw.pills)) ? raw.pills.map(p => (
+      typeof p === "string" ? { text: p.trim(), on: true } : { text: String(p.text || "").trim(), on: p.on !== false }
+    )).filter(p => p.text) : [];
+    const savedOn = Array.isArray(it.briefPills) ? new Set(it.briefPills) : null;
+    const pills = basePills.map(p => ({ text: p.text, on: savedOn ? savedOn.has(p.text) : p.on }));
+    const customQuick = savedOn ? [...savedOn].filter(t => !pills.some(p => p.text === t)) : [];
+    const defText = (raw && typeof raw.defaultText === "string" && raw.defaultText.trim())
+      ? raw.defaultText.trim()
+      : (pills.filter(p => p.on).map(p => p.text).join("，") + (pills.some(p => p.on) ? "。" : ""));
+    const activeText = typeof it.writingBrief === "string" ? it.writingBrief : defText;
+    return { pills, customQuick, defText, activeText };
+  }
+
+  function composeAiCopyText(it) {
+    const titles = resolveFinalTitles(it);
+    const urls = getAllDirectUrls(it);
+    const { activeText } = getBriefConfig(it);
+    const lines = [...titles, ...urls];
+    if (activeText && activeText.trim()) lines.push(activeText.trim());
+    return { text: lines.join("\n"), titleCount: titles.length, urlCount: urls.length, hasBrief: Boolean(activeText && activeText.trim()) };
+  }
+
+  async function copyTextToClipboard(txt) {
+    try {
+      await navigator.clipboard.writeText(txt);
+      return true;
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.cssText = "position:fixed;opacity:0;left:-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    }
+  }
+
+  function resolveFinalTitles(it) {
+    if (Array.isArray(it.selectedTitles)) {
+      const arr = it.selectedTitles.map(x => String(x || "").trim()).filter(Boolean);
+      if (arr.length) return arr;
+    }
+    const ut = (it.userTitle || "").trim();
+    if (ut.length >= 12) return [ut];
+    const cands = getCandidates(it);
+    if (cands.length) return [cands[0].text];
+    return it.title ? [it.title.trim()] : [];
+  }
+
+  // 解析 URL hash / query（兼容 #token=... 一键导入）
+  let initialPool = null, initialDate = null;
+  const qp = new URLSearchParams(location.search);
+  if (qp.get("pool")) initialPool = qp.get("pool").trim().toLowerCase();
+  if (qp.get("date")) initialDate = qp.get("date").trim();
+  if (location.hash) {
+    const hp = new URLSearchParams(location.hash.slice(1));
+    const ht = (hp.get("token") || "").trim();
+    const hr = (hp.get("repo") || "").trim();
+    if (hp.get("pool")) initialPool = hp.get("pool").trim().toLowerCase();
+    if (hp.get("date")) initialDate = hp.get("date").trim();
+    if (ht || hr) {
+      if (ht) localStorage.setItem(LS_TOKEN, ht);
+      if (hr) localStorage.setItem(LS_REPO, hr);
+      hp.delete("token"); hp.delete("repo");
+      const rest = hp.toString();
+      history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : ""));
+    }
+  }
+  if (initialPool && !["manual", "auto", "all"].includes(initialPool)) initialPool = null;
+
+  const isLocalApi = location.protocol.startsWith("http") &&
+    (location.hostname === "127.0.0.1" || location.hostname === "localhost") && !qp.has("gh");
+
+  const state = {
+    mode: isLocalApi ? "local" : "github",
+    token: localStorage.getItem(LS_TOKEN) || localStorage.getItem("radar_gh_token") || "",
+    repo: localStorage.getItem(LS_REPO) || DEFAULT_REPO,
+    branch: DEFAULT_BRANCH,
+    days: [], day: initialDate || null, items: [],
+    dayDocs: {}, dayShas: {},
+    dirty: {}, dirtyNew: {}, dirtyMeta: {},
+    timers: {}, inFlight: {}, savedEls: {},
+    uiOpen: {}, // itemId -> { multi, lego, edit, reroll, note, legoH, legoM, legoT, sep1, sep2 }
+    pool: initialPool || "manual",
+    userPickedPool: Boolean(initialPool),
+    filter: "all",
+  };
+
+  function itemPool(it) { return (it && String(it.pool || "").toLowerCase() === "auto") ? "auto" : "manual"; }
+  function hasAutoPool() { return state.items.some(i => itemPool(i) === "auto"); }
+  function currentPoolItems() {
+    if (!hasAutoPool() || state.pool === "all") return state.items;
+    return state.items.filter(i => itemPool(i) === state.pool);
+  }
+  function getUi(id) {
+    if (!state.uiOpen[id]) state.uiOpen[id] = { multi: false, lego: false, edit: false, reroll: false, note: false, sep1: "，", sep2: "，" };
+    return state.uiOpen[id];
+  }
+
+  function b64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s+/g, ""));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function utf8ToB64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function status(msg, err) {
+    const s = $("#status"); s.hidden = !msg; s.textContent = msg || ""; s.classList.toggle("err", !!err);
+  }
+
+  function loadLS(cache, prefix, day, fallback) {
+    if (cache[day] !== undefined) return cache[day];
+    try { const raw = localStorage.getItem(prefix + day); cache[day] = raw ? JSON.parse(raw) : fallback(); }
+    catch (_) { cache[day] = fallback(); }
+    return cache[day];
+  }
+  function saveLS(prefix, day, val, isEmpty) {
+    try {
+      if (isEmpty) localStorage.removeItem(prefix + day);
+      else localStorage.setItem(prefix + day, JSON.stringify(val));
+    } catch (_) {}
+  }
+  const getDirty = d => loadLS(state.dirty, DIRTY_PREFIX, d, () => ({}));
+  const getDirtyNew = d => loadLS(state.dirtyNew, DIRTY_NEW_PREFIX, d, () => ([]));
+  const getDirtyMeta = d => loadLS(state.dirtyMeta, DIRTY_META_PREFIX, d, () => null);
+  const saveDirty = d => saveLS(DIRTY_PREFIX, d, getDirty(d), Object.keys(getDirty(d)).length === 0);
+  const saveDirtyNew = d => saveLS(DIRTY_NEW_PREFIX, d, getDirtyNew(d), getDirtyNew(d).length === 0);
+  const saveDirtyMeta = d => saveLS(DIRTY_META_PREFIX, d, getDirtyMeta(d), !getDirtyMeta(d));
+  const hasPending = d => Object.keys(getDirty(d)).length > 0 || getDirtyNew(d).length > 0 || Boolean(getDirtyMeta(d));
+
+  function ghHeaders() {
+    return { "Authorization": "Bearer " + state.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  }
+  async function ghGetJson(path) {
+    const r = await fetch(`https://api.github.com/repos/${state.repo}/contents/${path}?ref=${encodeURIComponent(state.branch)}`, { headers: ghHeaders(), cache: "no-store" });
+    if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
+    const meta = await r.json();
+    return { data: JSON.parse(b64ToUtf8(meta.content || "")), sha: meta.sha };
+  }
+  async function ghPutJson(path, obj, sha, message) {
+    const body = { message, content: utf8ToB64(JSON.stringify(obj, null, 1) + "\n"), branch: state.branch };
+    if (sha) body.sha = sha;
+    const r = await fetch(`https://api.github.com/repos/${state.repo}/contents/${path}`, {
+      method: "PUT", headers: { ...ghHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
+    return await r.json();
+  }
+
+  function applyPatches(doc, dirtyMap, newItems, dirtyMeta) {
+    let touched = false;
+    const items = Array.isArray(doc.items) ? doc.items : (doc.items = []);
+    const ids = new Set();
+    items.forEach((it, idx) => {
+      const id = it.id || `${doc.date}-${String(it.order || idx + 1).padStart(2, "0")}`;
+      it.id = id; ids.add(id);
+      if (dirtyMap && dirtyMap[id]) {
+        Object.entries(dirtyMap[id]).forEach(([k, v]) => {
+          if (v === null) delete it[k]; else it[k] = v;
+        });
+        touched = true;
+      }
+    });
+    (newItems || []).forEach(ni => {
+      if (ni && ni.id && !ids.has(ni.id)) {
+        items.push({ ...ni }); ids.add(ni.id); touched = true;
+      }
+    });
+    if (dirtyMeta && typeof dirtyMeta === "object") {
+      doc.autoPool = Object.assign({}, doc.autoPool || {}, dirtyMeta);
+      touched = true;
+    }
+    doc.count = items.length;
+    doc.manualCount = items.filter(i => itemPool(i) !== "auto").length;
+    doc.autoCount = doc.count - doc.manualCount;
+    return touched;
+  }
+
+  function markSaved(day, ids, text, isErr) {
+    if (day !== state.day) return;
+    ids.forEach(id => {
+      const s = state.savedEls[id];
+      if (s) { s.textContent = text; s.classList.toggle("err", !!isErr); }
+    });
+  }
+
+  function scheduleFlush(day) {
+    if (state.timers[day]) clearTimeout(state.timers[day]);
+    state.timers[day] = setTimeout(() => { state.timers[day] = null; flushDay(day); }, 450);
+  }
+
+  async function flushDay(day) {
+    if (state.inFlight[day] || !hasPending(day)) return;
+    const dm = getDirty(day), dn = getDirtyNew(day), dmeta = getDirtyMeta(day);
+    const snapIds = Object.keys(dm);
+    const snap = {}; snapIds.forEach(id => { snap[id] = JSON.stringify(dm[id]); });
+    const snapNewIds = dn.map(x => x.id);
+    const snapMetaStr = dmeta ? JSON.stringify(dmeta) : "";
+
+    state.inFlight[day] = true;
+    markSaved(day, snapIds, "保存中…", false);
+    try {
+      if (state.mode === "local") {
+        const body = { patches: dm, newItems: dn };
+        if (dmeta) body.autoPool = dmeta;
+        const r = await fetch(`/api/day/${encodeURIComponent(day)}`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        state.dayDocs[day] = await r.json();
+      } else {
+        let doc = state.dayDocs[day], sha = state.dayShas[day];
+        if (!doc || !sha) {
+          const fresh = await ghGetJson(`data/days/${day}.json`);
+          doc = fresh.data; sha = fresh.sha;
+        }
+        applyPatches(doc, dm, dn, dmeta);
+        try {
+          const res = await ghPutJson(`data/days/${day}.json`, doc, sha, `点选与定稿 ${day}`);
+          state.dayDocs[day] = doc;
+          state.dayShas[day] = res.content?.sha || sha;
+        } catch (err) {
+          if (err && (err.status === 409 || err.status === 422)) {
+            const fresh = await ghGetJson(`data/days/${day}.json`);
+            applyPatches(fresh.data, getDirty(day), getDirtyNew(day), getDirtyMeta(day));
+            const res2 = await ghPutJson(`data/days/${day}.json`, fresh.data, fresh.sha, `点选与定稿 ${day}`);
+            state.dayDocs[day] = fresh.data;
+            state.dayShas[day] = res2.content?.sha || fresh.sha;
+          } else throw err;
+        }
+      }
+      const curD = getDirty(day), doneIds = [];
+      snapIds.forEach(id => {
+        if (curD[id] && JSON.stringify(curD[id]) === snap[id]) { delete curD[id]; doneIds.push(id); }
+      });
+      saveDirty(day);
+      if (snapNewIds.length) {
+        const setN = new Set(snapNewIds);
+        state.dirtyNew[day] = getDirtyNew(day).filter(x => !setN.has(x.id));
+        saveDirtyNew(day);
+      }
+      if (snapMetaStr && JSON.stringify(getDirtyMeta(day)) === snapMetaStr) {
+        state.dirtyMeta[day] = null; saveDirtyMeta(day);
+      }
+      markSaved(day, doneIds, "已保存 ✓", false);
+      status("");
+      if (day === state.day) renderAutoBar();
+    } catch (e) {
+      markSaved(day, snapIds, "暂存本地", true);
+      status(`同步失败（${e.message || "网络异常"}），已暂存本地，点「刷新」可自动重传。`, true);
+    } finally {
+      state.inFlight[day] = false;
+      if (hasPending(day) && !state.timers[day]) scheduleFlush(day);
+    }
+  }
+
+  function patchItem(it, patch, { rerenderCard = false, rerenderList = false } = {}) {
+    const day = state.day;
+    const now = new Date().toISOString();
+    const fullPatch = { ...patch, pickedAt: now };
+    if ("pick" in patch || "grade" in patch || "skipReason" in patch || "userTitle" in patch) fullPatch.synced = false;
+    if ("selectedTitles" in patch) fullPatch.titleSynced = false;
+
+    Object.entries(fullPatch).forEach(([k, v]) => {
+      if (v === null) delete it[k]; else it[k] = v;
+    });
+    if (itemPool(it) === "auto" && it.pick !== "use" && it.dispatchStatus === "ready") {
+      it.dispatchStatus = ""; fullPatch.dispatchStatus = "";
+    }
+
+    const dm = getDirty(day);
+    dm[it.id] = Object.assign({}, dm[it.id] || {}, fullPatch);
+    saveDirty(day);
+    renderTally();
+    renderAutoBar();
+    renderTopPickBar();
+
+    if (rerenderList) {
+      renderList();
+    } else if (rerenderCard) {
+      const old = document.querySelector(`article.card[data-id="${CSS.escape(it.id)}"]`);
+      if (old) old.replaceWith(buildCard(it));
+    } else {
+      markSaved(day, [it.id], "保存中…", false);
+    }
+    scheduleFlush(day);
+  }
+
+  function buildCard(it) {
+    const p = itemPool(it);
+    const ui = getUi(it.id);
+    const cands = getCandidates(it);
+    const tp = it.titlePack || {};
+    const directSrcs = getDirectSources(it);
+    const buInfo = bestUrl(it);
+    const selTitles = Array.isArray(it.selectedTitles) ? it.selectedTitles.filter(Boolean) : [];
+
+    const a = el("article", "card" + (p === "auto" ? " auto-item" : "") + (it.pick === "use" ? " use" : it.pick === "skip" ? " skip" : ""));
+    a.dataset.id = it.id;
+
+    // 1. 顶部徽章行
+    const slug = el("div", "slug");
+    const noLabel = it.custom ? "#加" : (p === "auto" && it.poolOrder ? `#A${String(it.poolOrder).padStart(2, "0")}` : "#" + String(it.order || "").padStart(2, "0"));
+    slug.append(el("span", "no", noLabel));
+    if (it.custom) slug.append(el("span", "tag custom", "临时链接"));
+    if (tp.topPick) slug.append(el("span", "tag top", "⭐AI荐"));
+    if (tp.canSplit) slug.append(el("span", "tag split", "🐟可拆2篇"));
+    if (tp.seriesTag) slug.append(el("span", "tag series", `🔗${tp.seriesTag}`));
+    if (it.kind && !it.custom) slug.append(el("span", "tag", it.kind));
+    if (it.dir) slug.append(el("span", "tag", it.dir));
+    if (it.zh != null && it.zh >= 0) {
+      const zc = p === "auto" ? (it.zh <= 2 ? "orphan" : "hot") : (it.zh <= 2 ? "orphan" : it.zh <= 10 ? "angle" : "stale");
+      const zt = p === "auto" ? `中文${it.zh}篇` : (it.zh <= 2 ? `孤儿·${it.zh}篇` : it.zh <= 10 ? `换角度·${it.zh}篇` : `写烂·${it.zh}篇`);
+      slug.append(el("span", "zh " + zc, zt));
+    }
+    if (buInfo.isRedir || it.linkWarning === "redirect_only") slug.append(el("span", "tag warn", "⚠仅跳转链"));
+    if (it.rerollReq && it.rerollReq.requestedAt) slug.append(el("span", "tag reroll", "↻待换一批"));
+    if (it.dispatchStatus === "ready") slug.append(el("span", "tag reroll", "待Bot"));
+    if (it.dispatchStatus === "dispatched" || it.dispatchStatus === "done") slug.append(el("span", "tag ok", it.dispatchStatus === "done" ? "已出稿" : "已派发"));
+    a.append(slug);
+
+    // 2. 透明导语（2秒看懂事件）
+    a.append(el("h2", "brief-title", it.title || buInfo.url || "（无导语）"));
+
+    // 3. 若已点「不要」：折叠成紧凑条 + 4 个一键拒选胶囊
+    if (it.pick === "skip") {
+      const sr = el("div", "skip-reasons");
+      SKIP_REASONS.forEach(reason => {
+        const b = el("button", "skip-pill", reason);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(it.skipReason === reason));
+        b.onclick = () => patchItem(it, { skipReason: it.skipReason === reason ? "" : reason }, { rerenderCard: true });
+        sr.append(b);
+      });
+      const undo = el("button", "skip-pill", "撤销");
+      undo.type = "button";
+      undo.style.marginLeft = "auto";
+      undo.onclick = () => patchItem(it, { pick: "", skipReason: "" }, { rerenderCard: true });
+      sr.append(undo);
+      a.append(sr);
+      return a;
+    }
+
+    // 4. 未批时：静默预览 1 条 V2.0 主推标题
+    if (it.pick !== "use" && cands.length) {
+      const ph = el("p", "preview-hook");
+      ph.append(el("small", null, "V2.0主推"), cands[0].text);
+      a.append(ph);
+    }
+
+    // 5. 经过与原站直链
+    if (it.first || it.place || it.speaker) {
+      const m = el("div", "meta");
+      if (it.first) m.append(el("span", null, it.first));
+      if (it.place) m.append(el("span", null, it.place));
+      if (it.speaker) m.append(el("span", null, it.speaker));
+      a.append(m);
+    }
+    if (it.story) {
+      const d = el("details", "story");
+      d.append(el("summary", null, "展开经过与依据"));
+      d.append(el("p", null, it.story));
+      a.append(d);
+    }
+    if (directSrcs.length) {
+      const sbox = el("div", "sources");
+      directSrcs.forEach(src => {
+        const isPrimary = src.url === buInfo.url;
+        const link = el("a", null, (src.name || shortHost(src.url)) + (isRedirectUrl(src.url) ? " ⚠跳转" : ""));
+        link.href = src.url; link.target = "_blank"; link.rel = "noopener";
+        sbox.append(link);
+        if (it.pick === "use" && directSrcs.length > 1 && !isRedirectUrl(src.url)) {
+          const sp = el("button", "src-pick" + (isPrimary ? " active" : ""), isPrimary ? "导出用此链✓" : "设为主链");
+          sp.type = "button";
+          sp.onclick = () => patchItem(it, { primaryUrl: src.url }, { rerenderCard: true });
+          sbox.append(sp);
+        }
+      });
+      a.append(sbox);
+    }
+
+    // 6. 大拇指主操作行
+    const act = el("div", "actions");
+    const bu = el("button", "act-btn use", it.pick === "use" ? "✓ 已采用" : "采用");
+    bu.type = "button";
+    bu.setAttribute("aria-pressed", String(it.pick === "use"));
+    bu.onclick = () => {
+      if (it.pick === "use") {
+        patchItem(it, { pick: "" }, { rerenderCard: true });
+      } else {
+        const patch = { pick: "use", skipReason: "" };
+        if ((!it.selectedTitles || !it.selectedTitles.length) && cands.length) {
+          patch.selectedTitles = [cands[0].text];
+          patch.selectedSource = "auto_pick_1";
+        }
+        const bc = getBriefConfig(it);
+        if (typeof it.writingBrief !== "string" && bc.defText) {
+          patch.writingBrief = bc.defText;
+        }
+        patchItem(it, patch, { rerenderCard: true });
+      }
+    };
+
+    const bs = el("button", "act-btn skip", "不要");
+    bs.type = "button";
+    bs.setAttribute("aria-pressed", "false");
+    bs.onclick = () => patchItem(it, { pick: "skip", grade: "" }, { rerenderCard: true });
+
+    act.append(bu, bs);
+    if (p === "manual") {
+      ["A", "B"].forEach(g => {
+        const gb = el("button", "grade-btn", g);
+        gb.type = "button";
+        gb.title = `一键采用并评 ${g} 级（仅内部沉淀，不进甲方导出）`;
+        gb.setAttribute("aria-pressed", String(it.grade === g));
+        gb.onclick = () => {
+          const nextG = it.grade === g ? "" : g;
+          const patch = { grade: nextG };
+          if (nextG && it.pick !== "use") {
+            patch.pick = "use"; patch.skipReason = "";
+            if ((!it.selectedTitles || !it.selectedTitles.length) && cands.length) {
+              patch.selectedTitles = [cands[0].text];
+              patch.selectedSource = "auto_pick_1";
+            }
+            const bc2 = getBriefConfig(it);
+            if (typeof it.writingBrief !== "string" && bc2.defText) patch.writingBrief = bc2.defText;
+          }
+          patchItem(it, patch, { rerenderCard: true });
+        };
+        act.append(gb);
+      });
+    }
+
+    const dm = getDirty(state.day);
+    const saved = el("span", "saved", dm[it.id] ? "待同步…" : (it.pickedAt ? "已保存 ✓" : ""));
+    state.savedEls[it.id] = saved;
+    act.append(saved);
+    a.append(act);
+
+    // 7. 若已「采用」：展开 V2.0 标题点选 + 乐高拼装抽屉
+    if (it.pick === "use") {
+      const drawer = el("div", "title-drawer");
+      const hd = el("div", "td-head");
+      hd.append(el("b", null, cands.length ? `点选定稿标题（${cands.length} 条 V2.0 候选）` : "暂无预计算标题（可手写或标记待算）"));
+
+      const tools = el("div", "td-tools");
+      if (cands.length > 1) {
+        const tMulti = el("button", "td-tool", ui.multi ? "多选开(拆2篇)" : "+多选");
+        tMulti.type = "button"; tMulti.setAttribute("aria-pressed", String(ui.multi || selTitles.length > 1));
+        tMulti.onclick = () => { ui.multi = !ui.multi; a.replaceWith(buildCard(it)); };
+        tools.append(tMulti);
+      }
+      if (cands.length >= 2) {
+        const tLego = el("button", "td-tool", "🧩 拼一条");
+        tLego.type = "button"; tLego.setAttribute("aria-pressed", String(ui.lego));
+        tLego.onclick = () => { ui.lego = !ui.lego; a.replaceWith(buildCard(it)); };
+        tools.append(tLego);
+      }
+      const tEdit = el("button", "td-tool", "✎ 微调");
+      tEdit.type = "button"; tEdit.setAttribute("aria-pressed", String(ui.edit || !cands.length));
+      tEdit.onclick = () => { ui.edit = !ui.edit; a.replaceWith(buildCard(it)); };
+      tools.append(tEdit);
+
+      const tRr = el("button", "td-tool", it.rerollReq ? "↻ 已标重算" : "↻ 换一批");
+      tRr.type = "button"; tRr.setAttribute("aria-pressed", String(ui.reroll || Boolean(it.rerollReq)));
+      tRr.onclick = () => { ui.reroll = !ui.reroll; a.replaceWith(buildCard(it)); };
+      tools.append(tRr);
+
+      const tNote = el("button", "td-tool", it.clientNote ? "📝 有备注" : "📝 备注");
+      tNote.type = "button"; tNote.setAttribute("aria-pressed", String(ui.note || Boolean(it.clientNote)));
+      tNote.onclick = () => { ui.note = !ui.note; a.replaceWith(buildCard(it)); };
+      tools.append(tNote);
+
+      hd.append(tools);
+      drawer.append(hd);
+
+      // 当前已选定稿展示
+      if (selTitles.length) {
+        const sb = el("div", "selected-banner");
+        const srcTag = it.selectedSource === "auto_pick_1" ? "已自动套用主推 #1（点下方可秒换）" :
+          it.selectedSource === "lego" ? "定稿 · 乐高拼装" :
+          it.selectedSource === "manual" ? "定稿 · 手动微调" : `定稿 · 已选 ${selTitles.length} 条`;
+        sb.append(el("div", "selected-sub", srcTag));
+        selTitles.forEach((st, idx) => {
+          const line = el("div", "selected-line");
+          line.append(el("span", null, `${st} (${st.length}字)`));
+          if (selTitles.length > 1) {
+            const rm = el("button", "rm", "移除");
+            rm.type = "button";
+            rm.onclick = () => {
+              const next = selTitles.filter((_, i) => i !== idx);
+              patchItem(it, { selectedTitles: next }, { rerenderCard: true });
+            };
+            line.append(rm);
+          }
+          sb.append(line);
+        });
+        drawer.append(sb);
+      }
+
+      // 候选标题按钮列表
+      if (cands.length) {
+        const cl = el("div", "cand-list");
+        cands.forEach(c => {
+          const isPicked = selTitles.includes(c.text);
+          const cb = el("button", "cand-btn" + (isPicked ? " picked" : ""));
+          cb.type = "button";
+          cb.append(el("div", "cand-text", (isPicked ? "● " : "○ ") + c.text));
+          const cm = el("div", "cand-meta");
+          if (c.rank <= 2) cm.append(el("span", "star", `⭐ #${c.rank} ${c.tag}`));
+          else cm.append(el("span", null, `#${c.rank} ${c.tag}`));
+          cm.append(el("span", null, `${c.chars}字`));
+          (c.badges || []).slice(0, 3).forEach(b => cm.append(el("span", "bdg", b)));
+          cb.append(cm);
+          cb.onclick = () => {
+            if (ui.multi) {
+              const next = isPicked ? selTitles.filter(x => x !== c.text) : [...selTitles, c.text];
+              patchItem(it, { selectedTitles: next, selectedSource: `multi:${c.rank}` }, { rerenderCard: true });
+            } else {
+              patchItem(it, { selectedTitles: [c.text], selectedSource: `pick:${c.rank}` }, { rerenderCard: true });
+            }
+          };
+          cl.append(cb);
+        });
+        drawer.append(cl);
+      }
+
+      // 🧩 三段乐高拼装器
+      if (ui.lego && cands.length >= 2) {
+        const lego = getLego(it);
+        if (ui.legoH == null && lego.heads[0]) ui.legoH = lego.heads[0];
+        if (ui.legoM == null && lego.mids[0]) ui.legoM = lego.mids[0];
+        if (ui.legoT == null && lego.tails[0]) ui.legoT = lego.tails[0];
+
+        const lp = el("div", "sub-panel lego");
+        const compose = () => {
+          const parts = [];
+          if (ui.legoH) parts.push(ui.legoH);
+          if (ui.legoM) parts.push((parts.length ? (ui.sep1 || "，") : "") + ui.legoM);
+          if (ui.legoT) parts.push((parts.length ? (ui.sep2 || "，") : "") + ui.legoT);
+          return parts.join("");
+        };
+
+        const pv = el("div", "lego-preview", compose());
+        const cntEl = el("span", null, `${compose().length} 字`);
+        const updatePv = () => { const txt = compose(); pv.textContent = txt || "请点选下方积木…"; cntEl.textContent = `${txt.length} 字`; };
+
+        const mkRow = (label, arr, key, allowNone) => {
+          const rw = el("div", "lego-row");
+          rw.append(el("div", "lego-label", label));
+          const ch = el("div", "lego-chips");
+          if (allowNone) {
+            const nb = el("button", "lego-chip", "（跳过）");
+            nb.type = "button"; nb.setAttribute("aria-pressed", String(!ui[key]));
+            nb.onclick = () => { ui[key] = ""; ch.querySelectorAll(".lego-chip").forEach(x => x.setAttribute("aria-pressed", String(x === nb))); updatePv(); };
+            ch.append(nb);
+          }
+          arr.forEach(seg => {
+            const b = el("button", "lego-chip", seg);
+            b.type = "button"; b.setAttribute("aria-pressed", String(ui[key] === seg));
+            b.onclick = () => {
+              ui[key] = seg;
+              ch.querySelectorAll(".lego-chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+              updatePv();
+            };
+            ch.append(b);
+          });
+          rw.append(ch);
+          return rw;
+        };
+
+        lp.append(
+          mkRow("① 点选起手（左滑更多）", lego.heads, "legoH", false),
+          mkRow("② 点选中段", lego.mids, "legoM", true),
+          mkRow("③ 点选收尾", lego.tails, "legoT", false),
+          pv
+        );
+
+        const lf = el("div", "lego-foot");
+        const sepBtn = el("button", "td-tool", `尾段符号: ${ui.sep2}`);
+        sepBtn.type = "button";
+        sepBtn.onclick = () => { ui.sep2 = ui.sep2 === "，" ? "：" : "，"; sepBtn.textContent = `尾段符号: ${ui.sep2}`; updatePv(); };
+        const useBtn = el("button", "btn-primary", "✓ 用这条拼装标题");
+        useBtn.type = "button"; useBtn.style.padding = "5px 12px"; useBtn.style.fontSize = "13px";
+        useBtn.onclick = () => {
+          const txt = compose().trim();
+          if (!txt) return;
+          const next = ui.multi ? [...selTitles.filter(x => x !== txt), txt] : [txt];
+          ui.lego = false;
+          patchItem(it, { selectedTitles: next, selectedSource: "lego" }, { rerenderCard: true });
+          toast("已采用乐高拼装标题");
+        };
+        const left = el("div", "row"); left.append(cntEl, sepBtn);
+        lf.append(left, useBtn);
+        lp.append(lf);
+        drawer.append(lp);
+      }
+
+      // ✎ 微调 / 语音手改框
+      if (ui.edit || !cands.length) {
+        const eb = el("div", "sub-panel edit-box");
+        const ta = el("textarea"); ta.rows = 2;
+        ta.placeholder = "输入或语音改写最终标题…";
+        ta.value = selTitles[0] || (cands[0] ? cands[0].text : "");
+        const cnt = el("span", null, `${ta.value.trim().length} 字`);
+        ta.oninput = () => { cnt.textContent = `${ta.value.trim().length} 字`; };
+        const ef = el("div", "edit-foot");
+        const saveB = el("button", "btn-primary", "✓ 设为定稿");
+        saveB.type = "button"; saveB.style.padding = "5px 12px"; saveB.style.fontSize = "13px";
+        saveB.onclick = () => {
+          const v = ta.value.trim();
+          if (!v) return;
+          const next = ui.multi ? [...selTitles.filter(x => x !== v), v] : [v];
+          ui.edit = false;
+          patchItem(it, { selectedTitles: next, selectedSource: "manual" }, { rerenderCard: true });
+          toast("已保存微调标题");
+        };
+        ef.append(cnt, saveB);
+        eb.append(ta, ef);
+        drawer.append(eb);
+      }
+
+      // ↻ 标记换一批（重 Roll）
+      if (ui.reroll) {
+        const rp = el("div", "sub-panel");
+        const curDirs = new Set((it.rerollReq && it.rerollReq.directions) || []);
+        const dr = el("div", "row");
+        REROLL_DIRS.forEach(d => {
+          const b = el("button", "td-tool", d);
+          b.type = "button"; b.setAttribute("aria-pressed", String(curDirs.has(d)));
+          b.onclick = () => { if (curDirs.has(d)) curDirs.delete(d); else curDirs.add(d); b.setAttribute("aria-pressed", String(curDirs.has(d))); };
+          dr.append(b);
+        });
+        const hint = el("input"); hint.type = "text"; hint.placeholder = "可选补充一句方向（如：吹魏德尔）";
+        hint.style.cssText = "padding:6px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink);font-size:13px;";
+        hint.value = (it.rerollReq && it.rerollReq.hint) || "";
+        const rf = el("div", "edit-foot");
+        const clr = el("button", "mini-btn", "取消标记"); clr.type = "button";
+        clr.onclick = () => { ui.reroll = false; patchItem(it, { rerollReq: null }, { rerenderCard: true }); };
+        const sub = el("button", "btn-primary", "标记待重算"); sub.type = "button"; sub.style.padding = "5px 12px"; sub.style.fontSize = "13px";
+        sub.onclick = () => {
+          ui.reroll = false;
+          patchItem(it, { rerollReq: { directions: [...curDirs], hint: hint.value.trim(), requestedAt: new Date().toISOString() } }, { rerenderCard: true });
+          toast("已标记，后台重算命令将自动补齐");
+        };
+        rf.append(clr, sub);
+        rp.append(el("div", null, "选择重算方向（点完继续刷别的题）："), dr, hint, rf);
+        drawer.append(rp);
+      }
+
+      // ✍ 写作说明点选胶囊 + 可微调框 + 单条一键复制给写稿 AI（绝不进甲方 .md 导出）
+      const bc = getBriefConfig(it);
+      const allDirect = getAllDirectUrls(it);
+      const bbox = el("div", "brief-box");
+      const bhd = el("div", "brief-hd");
+      bhd.append(
+        el("span", null, "✍ 写作说明（点胶囊或微调 · 仅复制给写稿AI/Bot）"),
+        el("small", null, "不进甲方导出")
+      );
+      bbox.append(bhd);
+
+      const bpRow = el("div", "brief-pills");
+      const activeSet = new Set(bc.pills.filter(p => p.on).map(p => p.text).concat(bc.customQuick));
+      const bta = el("textarea", "brief-ta");
+      bta.rows = 2;
+      bta.placeholder = "点上方胶囊自动拼入，也可直接打字或语音微调给写稿AI的要求…";
+      bta.value = bc.activeText || "";
+
+      const syncPillsToBrief = (changedText, turnedOn) => {
+        if (turnedOn) activeSet.add(changedText); else activeSet.delete(changedText);
+        let cur = bta.value.trim();
+        if (turnedOn) {
+          if (!cur) cur = changedText;
+          else if (!cur.includes(changedText)) cur = cur.replace(/[。，,；;]+$/, "") + "，" + changedText;
+        } else {
+          cur = cur
+            .replace(new RegExp(`[，,；;、]?${changedText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[。，,；;]?`, "g"), "，")
+            .replace(/^[，,；;]+|[，,；;]+$/g, "")
+            .replace(/[，,]{2,}/g, "，");
+        }
+        bta.value = cur;
+        patchItem(it, { writingBrief: cur, briefPills: [...activeSet] });
+      };
+
+      bc.pills.forEach(pill => {
+        const pb = el("button", "bpill", pill.text);
+        pb.type = "button";
+        pb.setAttribute("aria-pressed", String(activeSet.has(pill.text)));
+        pb.onclick = () => {
+          const nextOn = !activeSet.has(pill.text);
+          pb.setAttribute("aria-pressed", String(nextOn));
+          syncPillsToBrief(pill.text, nextOn);
+        };
+        bpRow.append(pb);
+      });
+      QUICK_BRIEF_PILLS.filter(q => !bc.pills.some(p => p.text === q)).forEach(q => {
+        const qb = el("button", "bpill quick", "+ " + q);
+        qb.type = "button";
+        qb.setAttribute("aria-pressed", String(activeSet.has(q)));
+        qb.onclick = () => {
+          const nextOn = !activeSet.has(q);
+          qb.setAttribute("aria-pressed", String(nextOn));
+          qb.textContent = nextOn ? q : "+ " + q;
+          syncPillsToBrief(q, nextOn);
+        };
+        if (activeSet.has(q)) qb.textContent = q;
+        bpRow.append(qb);
+      });
+      bbox.append(bpRow);
+
+      bta.onchange = () => patchItem(it, { writingBrief: bta.value.trim(), briefPills: [...activeSet] });
+      bbox.append(bta);
+
+      const copyAiBtn = el(
+        "button",
+        "copy-ai-btn",
+        `📋 一键复制给写稿 AI（标题 + ${allDirect.length} 条全直链 + 写作说明）`
+      );
+      copyAiBtn.type = "button";
+      copyAiBtn.onclick = async () => {
+        // Ensure latest unsaved textarea edits are saved & included
+        const curVal = bta.value.trim();
+        if (curVal !== (it.writingBrief || "").trim()) {
+          patchItem(it, { writingBrief: curVal, briefPills: [...activeSet] });
+        }
+        const payload = composeAiCopyText({ ...it, writingBrief: curVal });
+        await copyTextToClipboard(payload.text);
+        toast(`已复制：${payload.titleCount}条标题 + ${payload.urlCount}条直链${payload.hasBrief ? " + 写作说明" : ""}`);
+      };
+      bbox.append(copyAiBtn);
+      drawer.append(bbox);
+
+      // 📝 可选手写备注（默认不进甲方导出）
+      if (ui.note) {
+        const np = el("div", "sub-panel edit-box");
+        const nta = el("textarea"); nta.rows = 2;
+        nta.style.fontFamily = "var(--sans)"; nta.style.fontSize = "13.5px";
+        nta.placeholder = "可选手写备注（默认不导出到甲方 .md，导出抽屉勾选才会带上）";
+        nta.value = it.clientNote || "";
+        nta.onchange = () => patchItem(it, { clientNote: nta.value.trim() });
+        np.append(nta);
+        drawer.append(np);
+      }
+
+      a.append(drawer);
+    }
+    return a;
+  }
+
+  function renderDays() {
+    const box = $("#days"); box.textContent = "";
+    state.days.forEach(d => {
+      const b = el("button", "chip date");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(d.id === state.day));
+      b.append(d.id.slice(5).replace("-", "月") + "日");
+      if (d.titlePackCount > 0) b.append(el("span", "dot"));
+      b.onclick = () => selectDay(d.id);
+      box.append(b);
+    });
+  }
+
+  function renderPools() {
+    const box = $("#pools");
+    if (!hasAutoPool()) { box.hidden = true; return; }
+    const mCnt = state.items.filter(i => itemPool(i) === "manual").length;
+    const aCnt = state.items.length - mCnt;
+    box.hidden = false; box.textContent = "";
+    [
+      { key: "manual", label: "手动选题池", cnt: mCnt, cls: "" },
+      { key: "auto", label: "自动选题池", cnt: aCnt, cls: "auto" },
+      { key: "all", label: "全部", cnt: state.items.length, cls: "" },
+    ].forEach(t => {
+      const b = el("button", "pool-tab" + (t.cls ? " " + t.cls : ""));
+      b.type = "button"; b.setAttribute("aria-pressed", String(state.pool === t.key));
+      b.append(t.label, el("span", "cnt", String(t.cnt)));
+      b.onclick = () => { state.pool = t.key; state.userPickedPool = true; renderAll(); };
+      box.append(b);
+    });
+  }
+
+  function renderTopPickBar() {
+    const bar = $("#top-pick-bar");
+    const mItems = state.items.filter(i => itemPool(i) === "manual");
+    const tops = mItems.filter(i => i.titlePack && i.titlePack.topPick);
+    const unpickedTops = tops.filter(i => !i.pick);
+    if (state.pool !== "manual" || !tops.length || !unpickedTops.length) { bar.hidden = true; return; }
+    bar.hidden = false;
+    $("#tp-bar-title").textContent = `⭐ AI 预选推荐 ${tops.length} 条（还有 ${unpickedTops.length} 条未批）`;
+    $("#btn-apply-top").textContent = `一键预选 ${unpickedTops.length} 条`;
+  }
+
+  function renderAutoBar() {
+    const bar = $("#auto-bar");
+    if (!hasAutoPool() || state.pool !== "auto") { bar.hidden = true; return; }
+    bar.hidden = false;
+    const autoItems = state.items.filter(i => itemPool(i) === "auto");
+    const useItems = autoItems.filter(i => i.pick === "use");
+    const readyOrWait = useItems.filter(i => !i.dispatchStatus || i.dispatchStatus === "ready");
+    const info = $("#auto-bar-info"); info.textContent = "";
+    info.append(`自动池 · 已采用 ${useItems.length} 条（待派发 ${readyOrWait.length}）`);
+    info.append(el("small", null, "点「采用」后点击右侧按钮交给写稿 Bot"));
+    const btn = $("#btn-confirm-auto");
+    btn.disabled = readyOrWait.length === 0;
+    btn.textContent = `确认交给 Bot (${readyOrWait.length})`;
+  }
+
+  function renderFilters() {
+    const box = $("#filters");
+    const poolItems = currentPoolItems();
+    const kinds = new Set(poolItems.map(i => i.kind).filter(Boolean));
+    const opts = [{ key: "all", label: "全部" }, { key: "pending", label: "待批" }, { key: "use", label: "已采用" }];
+    if (poolItems.some(i => i.titlePack && i.titlePack.topPick)) opts.push({ key: "top", label: "⭐AI荐" });
+    if (poolItems.some(i => i.rerollReq && i.rerollReq.requestedAt)) opts.push({ key: "reroll", label: "↻待重算" });
+    KIND_ORDER.filter(k => kinds.has(k)).forEach(k => opts.push({ key: k, label: k }));
+    [...kinds].filter(k => !KIND_ORDER.includes(k)).forEach(k => opts.push({ key: k, label: k }));
+    if (!opts.some(o => o.key === state.filter)) state.filter = "all";
+    box.textContent = "";
+    opts.forEach(o => {
+      const b = el("button", "chip", o.label);
+      b.type = "button"; b.setAttribute("aria-pressed", String(state.filter === o.key));
+      b.onclick = () => { state.filter = o.key; renderFilters(); renderList(); };
+      box.append(b);
+    });
+  }
+
+  function renderTally() {
+    const pi = currentPoolItems();
+    const use = pi.filter(i => i.pick === "use").length;
+    const skip = pi.filter(i => i.pick === "skip").length;
+    const rem = pi.length - use - skip;
+    const tpReady = pi.filter(i => getCandidates(i).length > 0).length;
+    const t = $("#tally"); t.textContent = "";
+    t.append(
+      `${state.day || ""} · 共 `, el("b", null, String(pi.length)),
+      " · 采 ", el("b", null, String(use)),
+      " · 弃 ", el("b", null, String(skip)),
+      " · 剩 ", el("b", null, String(rem)),
+      ` · V2标题 ${tpReady}/${pi.length}`
+    );
+    const manualUse = state.items.filter(i => itemPool(i) === "manual" && i.pick === "use").length;
+    const dockUse = state.pool === "auto" ? use : manualUse;
+    $("#dock-cnt").textContent = String(dockUse);
+    $("#dock-rem").textContent = `剩 ${rem}`;
+  }
+
+  function renderList() {
+    const list = $("#list");
+    state.savedEls = {};
+    const pi = currentPoolItems();
+    const f = state.filter;
+    const shown = pi.filter(i => {
+      if (f === "all") return true;
+      if (f === "pending") return !i.pick;
+      if (f === "use") return i.pick === "use";
+      if (f === "top") return Boolean(i.titlePack && i.titlePack.topPick);
+      if (f === "reroll") return Boolean(i.rerollReq && i.rerollReq.requestedAt);
+      return i.kind === f;
+    });
+    list.textContent = "";
+    if (!shown.length) {
+      const e = el("div", "empty");
+      e.append(el("h2", null, f === "pending" ? "🎉 这一池全部批完了！" : "这个筛选下没有条目"));
+      if (f === "pending") e.append(el("p", null, "点底部红色「导出甲方 .md」即可一键排好序下载。"));
+      list.append(e);
+      return;
+    }
+    shown.forEach(it => list.append(buildCard(it)));
+  }
+
+  function renderAll() {
+    renderPools(); renderTopPickBar(); renderAutoBar(); renderFilters(); renderTally(); renderList();
+  }
+
+  async function selectDay(id, force = false) {
+    if (!id) return;
+    state.day = id; renderDays();
+    if (!force && state.dayDocs[id]) { state.items = state.dayDocs[id].items || []; renderAll(); return; }
+    status(`正在加载 ${id}…`);
+    try {
+      let data, sha = "";
+      if (state.mode === "local") {
+        const r = await fetch(`/api/day/${encodeURIComponent(id)}`, { cache: "no-store" });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        data = await r.json();
+      } else {
+        const res = await ghGetJson(`data/days/${id}.json`);
+        data = res.data; sha = res.sha;
+      }
+      data.items = (data.items || []).map((it, idx) => ({
+        ...it, id: it.id || `${id}-${String(it.order || idx + 1).padStart(2, "0")}`,
+      })).sort((a, b) => (a.order || 0) - (b.order || 0));
+      const had = applyPatches(data, getDirty(id), getDirtyNew(id), getDirtyMeta(id));
+      state.dayDocs[id] = data; state.dayShas[id] = sha;
+      if (state.day === id) { state.items = data.items; renderAll(); }
+      status("");
+      if (had) flushDay(id);
+    } catch (e) { status(`加载 ${id} 失败：${e.message}`, true); }
+  }
+
+  async function boot(force = false) {
+    if (state.mode === "github") {
+      $("#btn-setup").hidden = false;
+      if (!state.token) { $("#setup").hidden = false; $("#btn-cancel-cfg").hidden = true; $("#inp-repo").value = state.repo; status("请先填入 GitHub Token 连接私有库。"); return; }
+    }
+    status("正在同步日期列表…");
+    try {
+      let days = [];
+      if (state.mode === "local") {
+        const r = await fetch("/api/days", { cache: "no-store" });
+        days = ((await r.json()).days || []).slice(0, 14);
+      } else {
+        days = ((await ghGetJson("data/index.json")).data.days || []).slice(0, 14);
+      }
+      state.days = days; renderDays(); $("#setup").hidden = true;
+      if (!days.length) { status("暂无选题数据。"); return; }
+      const target = (state.day && days.some(d => d.id === state.day)) ? state.day : days[0].id;
+      await selectDay(target, force);
+    } catch (e) {
+      if (state.mode === "github") { $("#setup").hidden = false; $("#inp-token").value = state.token; $("#inp-repo").value = state.repo; }
+      status(`连接失败（${e.message}）`, true);
+    }
+  }
+
+  // === 甲方纯净导出逻辑（含零依赖纯前端 .docx ZIP 生成器！） ===
+  function getExportPicked(pool) {
+    return state.items
+      .filter(it => it.pick === "use" && (pool === "all" || itemPool(it) === pool))
+      .sort((a, b) => {
+        const oa = typeof a.exportOrder === "number" ? a.exportOrder : (100000 + (a.order || 0));
+        const ob = typeof b.exportOrder === "number" ? b.exportOrder : (100000 + (b.order || 0));
+        return oa - ob || (a.order || 0) - (b.order || 0);
+      });
+  }
+
+  function buildExportLines() {
+    const pool = document.querySelector('input[name="exp-pool"]:checked')?.value || "manual";
+    const splitMulti = $("#opt-split-multi").checked;
+    const blankLine = $("#opt-blank-line").checked;
+    const incNotes = $("#opt-inc-notes").checked;
+    const picked = getExportPicked(pool);
+
+    const lines = [];
+    let num = 0, redirCnt = 0, noUrlCnt = 0, fallbackCnt = 0;
+    picked.forEach(it => {
+      const titles = resolveFinalTitles(it);
+      if (!titles.length) return;
+      if (!(Array.isArray(it.selectedTitles) && it.selectedTitles.some(Boolean))) fallbackCnt++;
+      const bu = bestUrl(it);
+      if (!bu.url) noUrlCnt++;
+      else if (bu.isRedir) redirCnt++;
+      const note = incNotes ? (it.clientNote || "").trim() : "";
+
+      if (splitMulti && titles.length > 1) {
+        titles.forEach(t => {
+          num++;
+          lines.push(`${num}、${t}`);
+          if (bu.url) lines.push(bu.url);
+          if (note) lines.push(note);
+          if (blankLine) lines.push("");
+        });
+      } else {
+        num++;
+        lines.push(`${num}、${titles[0]}`);
+        titles.slice(1).forEach(et => lines.push(et));
+        if (bu.url) lines.push(bu.url);
+        if (note) lines.push(note);
+        if (blankLine) lines.push("");
+      }
+    });
+    if (blankLine && lines.length && lines[lines.length - 1] === "") lines.pop();
+    return { picked, lines, num, redirCnt, noUrlCnt, fallbackCnt, pool };
+  }
+
+  function persistExportOrder(picked) {
+    picked.forEach((it, idx) => {
+      const nextOrd = idx + 1;
+      if (it.exportOrder !== nextOrd) {
+        it.exportOrder = nextOrd;
+        const dm = getDirty(state.day);
+        dm[it.id] = Object.assign({}, dm[it.id] || {}, { exportOrder: nextOrd });
+      }
+    });
+    saveDirty(state.day);
+    scheduleFlush(state.day);
+  }
+
+  function renderExportModal() {
+    const { picked, lines, num, redirCnt, noUrlCnt, fallbackCnt } = buildExportLines();
+    const hh = $("#exp-health");
+    if (!picked.length) {
+      hh.className = "exp-health warn";
+      hh.textContent = "当前池子还没有点「采用」的条目。";
+    } else if (redirCnt || noUrlCnt) {
+      hh.className = "exp-health warn";
+      hh.textContent = `共 ${num} 条 ｜ ⚠ ${redirCnt} 条仍为跳转链、${noUrlCnt} 条缺链接（建议先修复后再交甲方）`;
+    } else {
+      hh.className = "exp-health ok";
+      hh.textContent = `✓ 共 ${num} 条，全部为可直接打开的原站直链 · 零 AI 写作说明` + (fallbackCnt ? `（${fallbackCnt} 条暂用默认标题）` : "");
+    }
+
+    const ol = $("#order-list"); ol.textContent = "";
+    picked.forEach((it, idx) => {
+      const row = el("div", "order-row");
+      row.append(el("span", "order-num", `${idx + 1}、`));
+      const info = el("div", "order-info");
+      const ts = resolveFinalTitles(it);
+      info.append(el("div", "ot", ts[0] + (ts.length > 1 ? ` (+${ts.length - 1}条)` : "")));
+      const bu = bestUrl(it);
+      info.append(el("div", "ou" + (bu.isRedir || !bu.url ? " bad" : ""), bu.url ? (bu.isRedir ? "⚠ 跳转链 " + shortHost(bu.url) : shortHost(bu.url)) : "⚠ 缺少链接"));
+      row.append(info);
+      const btns = el("div", "order-btns");
+      const mv = (toIdx) => {
+        const arr = [...picked];
+        const [moved] = arr.splice(idx, 1);
+        arr.splice(toIdx, 0, moved);
+        persistExportOrder(arr);
+        renderExportModal();
+      };
+      const bUp = el("button", null, "↑"); bUp.type = "button"; bUp.disabled = idx === 0; bUp.onclick = () => mv(idx - 1);
+      const bDn = el("button", null, "↓"); bDn.type = "button"; bDn.disabled = idx === picked.length - 1; bDn.onclick = () => mv(idx + 1);
+      const bTop = el("button", null, "⤒"); bTop.type = "button"; bTop.title = "置顶"; bTop.disabled = idx === 0; bTop.onclick = () => mv(0);
+      btns.append(bUp, bDn, bTop);
+      row.append(btns);
+      ol.append(row);
+    });
+    $("#exp-preview").value = lines.join("\n") + (lines.length ? "\n" : "");
+  }
+
+  // 纯原生 JS 无依赖 .docx 生成器（ZIP STORE + CRC32）
+  function buildMinimalDocxBlob(lines) {
+    const enc = new TextEncoder();
+    const escXml = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const paras = lines.map(l =>
+      `<w:p><w:r><w:rPr><w:rFonts w:eastAsia="微软雅黑" w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">${escXml(l)}</w:t></w:r></w:p>`
+    ).join("");
+    const files = [
+      ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+      ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+      ["word/document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paras}<w:sectPr/></w:body></w:document>`],
+    ];
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c >>> 0;
+    }
+    const crc32 = buf => {
+      let c = 0xffffffff;
+      for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    };
+    const locals = [], centrals = [];
+    let offset = 0;
+    files.forEach(([name, content]) => {
+      const nb = enc.encode(name), cb = enc.encode(content), crc = crc32(cb);
+      const lh = new Uint8Array(30 + nb.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, cb.length, true); lv.setUint32(22, cb.length, true);
+      lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+      locals.push(lh, cb);
+
+      const ch = new Uint8Array(46 + nb.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, cb.length, true); cv.setUint32(24, cb.length, true);
+      cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46);
+      centrals.push(ch);
+      offset += lh.length + cb.length;
+    });
+    const cdSize = centrals.reduce((s, b) => s + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    return new Blob([...locals, ...centrals, eocd], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  }
+
+  function triggerDownload(blob, filename) {
+    const a = document.createElement("a");
+    const u = URL.createObjectURL(blob);
+    a.href = u; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 3000);
+  }
+
+  // 事件绑定
+  $("#btn-open-export").onclick = () => {
+    const targetPool = state.pool === "auto" ? "auto" : "manual";
+    const rad = document.querySelector(`input[name="exp-pool"][value="${targetPool}"]`);
+    if (rad) rad.checked = true;
+    renderExportModal();
+    $("#export-modal").hidden = false;
+  };
+  $("#btn-close-export").onclick = () => { $("#export-modal").hidden = true; };
+  $("#export-modal").onclick = e => { if (e.target.id === "export-modal") $("#export-modal").hidden = true; };
+  document.querySelectorAll('input[name="exp-pool"], #opt-split-multi, #opt-blank-line, #opt-inc-notes').forEach(inp => {
+    inp.onchange = renderExportModal;
+  });
+
+  $("#btn-dl-md").onclick = () => {
+    const { lines, pool } = buildExportLines();
+    if (!lines.length) { toast("没有可导出的已选条目"); return; }
+    const suffix = pool === "manual" ? "" : `_${pool}`;
+    const fn = `选题 ${shortDateTag(state.day)}${suffix}.md`;
+    triggerDownload(new Blob([lines.join("\n") + "\n"], { type: "text/markdown;charset=utf-8" }), fn);
+    toast(`已下载 ${fn}`);
+  };
+  $("#btn-dl-docx").onclick = () => {
+    const { lines, pool } = buildExportLines();
+    if (!lines.length) { toast("没有可导出的已选条目"); return; }
+    const suffix = pool === "manual" ? "" : `_${pool}`;
+    const fn = `选题 ${shortDateTag(state.day)}${suffix}.docx`;
+    triggerDownload(buildMinimalDocxBlob(lines), fn);
+    toast(`已下载 ${fn}`);
+  };
+  $("#btn-copy-md").onclick = async () => {
+    const txt = $("#exp-preview").value;
+    if (!txt.trim()) { toast("没有可复制的内容"); return; }
+    try { await navigator.clipboard.writeText(txt); toast("已复制纯净清单，直接粘贴即可"); }
+    catch (_) { const pv = $("#exp-preview"); pv.select(); document.execCommand("copy"); toast("已复制纯净清单"); }
+  };
+
+  $("#btn-apply-top").onclick = () => {
+    const day = state.day; if (!day) return;
+    const dm = getDirty(day);
+    const now = new Date().toISOString();
+    let cnt = 0;
+    state.items.forEach(it => {
+      if (itemPool(it) === "manual" && !it.pick && it.titlePack && it.titlePack.topPick) {
+        const cands = getCandidates(it);
+        const patch = { pick: "use", pickedAt: now, synced: false };
+        if (cands.length) { patch.selectedTitles = [cands[0].text]; patch.selectedSource = "auto_pick_1"; patch.titleSynced = false; }
+        const bc = getBriefConfig(it);
+        if (typeof it.writingBrief !== "string" && bc.defText) patch.writingBrief = bc.defText;
+        Object.assign(it, patch);
+        dm[it.id] = Object.assign({}, dm[it.id] || {}, patch);
+        cnt++;
+      }
+    });
+    if (cnt) { saveDirty(day); scheduleFlush(day); renderAll(); toast(`已预选 ${cnt} 条 AI 推荐选题`); }
+  };
+
+  $("#btn-confirm-auto").onclick = () => {
+    const day = state.day; if (!day || !state.dayDocs[day]) return;
+    const now = new Date().toISOString();
+    const dm = getDirty(day);
+    const autoItems = state.items.filter(i => itemPool(i) === "auto");
+    autoItems.filter(i => i.pick === "use" && !i.dispatchStatus).forEach(it => {
+      it.dispatchStatus = "ready";
+      dm[it.id] = Object.assign({}, dm[it.id] || {}, { pick: "use", dispatchStatus: "ready", pickedAt: it.pickedAt || now });
+    });
+    saveDirty(day);
+    const meta = Object.assign({}, state.dayDocs[day].autoPool || {}, { count: autoItems.length, readyToDispatch: true, confirmedAt: now });
+    state.dayDocs[day].autoPool = meta; state.dirtyMeta[day] = meta; saveDirtyMeta(day);
+    renderAutoBar(); renderList(); flushDay(day); toast("已确认提交给 Bot");
+  };
+
+  $("#btn-add-link").onclick = () => { $("#add-url").value = ""; $("#add-title").value = ""; $("#add-modal").hidden = false; };
+  $("#btn-close-add").onclick = () => { $("#add-modal").hidden = true; };
+  $("#add-modal").onclick = e => { if (e.target.id === "add-modal") $("#add-modal").hidden = true; };
+  $("#btn-submit-add").onclick = () => {
+    const url = $("#add-url").value.trim();
+    const title = $("#add-title").value.trim();
+    if (!url.startsWith("http")) { toast("请贴入以 http 开头的链接"); return; }
+    const day = state.day; if (!day) return;
+    const now = new Date().toISOString();
+    const id = `${day}-c${Date.now().toString().slice(-4)}`;
+    const newItem = {
+      id, date: day, order: state.items.length + 1, pool: "manual", custom: true,
+      kind: "临时加题", dir: "手工补录", side: "",
+      title: title || `临时链接 · ${shortHost(url)}`, alt: "", first: day, place: "", speaker: "", story: "",
+      sources: [{ name: shortHost(url), url }], primaryUrl: url,
+      zh: -1, level: "摘", note: "", pick: "use", pickedAt: now, synced: false, titleSynced: false,
+      ...(title ? { selectedTitles: [title], selectedSource: "manual" } : { rerollReq: { directions: ["新补录"], requestedAt: now } }),
+    };
+    state.items.push(newItem);
+    getDirtyNew(day).push(newItem);
+    saveDirtyNew(day);
+    scheduleFlush(day);
+    $("#add-modal").hidden = true;
+    state.pool = "manual";
+    renderAll();
+    toast(title ? "已加入今日已采用" : "已加入并标为待算标题");
+  };
+
+  $("#btn-scroll-top").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  $("#btn-refresh").onclick = () => { if (state.day) delete state.dayDocs[state.day]; boot(true); };
+  $("#btn-setup").onclick = () => { $("#setup").hidden = !$("#setup").hidden; $("#inp-token").value = state.token; $("#inp-repo").value = state.repo; $("#btn-cancel-cfg").hidden = false; };
+  $("#btn-cancel-cfg").onclick = () => { $("#setup").hidden = true; };
+  $("#btn-save-cfg").onclick = async () => {
+    const tk = $("#inp-token").value.trim();
+    const rp = ($("#inp-repo").value.trim() || DEFAULT_REPO).replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/+$/, "");
+    if (!tk) { status("请填入 GitHub Token。", true); return; }
+    state.token = tk; state.repo = rp;
+    localStorage.setItem(LS_TOKEN, tk); localStorage.setItem(LS_REPO, rp);
+    state.dayDocs = {}; state.dayShas = {};
+    await boot(true);
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      Object.keys(state.timers).forEach(d => { if (state.timers[d]) { clearTimeout(state.timers[d]); state.timers[d] = null; flushDay(d); } });
+    }
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
