@@ -107,6 +107,7 @@ article.card.skip { opacity: 0.56; padding-block: 10px; gap: 6px; }
 .tag.reroll { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
 .tag.ok { background: var(--ok-soft); color: var(--ok); }
 .tag.custom { background: var(--lego-soft); color: var(--lego); }
+.tag.must { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
 .zh { font-family: var(--mono); font-size: 11.5px; padding: 1px 7px; border-radius: 4px; }
 .zh.orphan { background: var(--ok-soft); color: var(--ok); }
 .zh.angle { background: var(--warn-soft); color: var(--warn); }
@@ -135,15 +136,23 @@ details.story p { margin: 5px 0 0; font-size: 13.5px; white-space: pre-wrap; col
 .act-btn.use[aria-pressed="true"] { background: var(--pencil); border-color: var(--pencil); color: #fff; }
 article.card.auto-item .act-btn.use[aria-pressed="true"] { background: var(--auto); border-color: var(--auto); color: #fff; }
 .act-btn.skip[aria-pressed="true"] { background: var(--muted); border-color: var(--muted); color: var(--sheet); }
-.grade-btn { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted); cursor: pointer; min-height: 36px; }
-.grade-btn[aria-pressed="true"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.must-btn { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted); cursor: pointer; min-height: 36px; }
+.must-btn[aria-pressed="true"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
 .saved { font-size: 11.5px; color: var(--muted); margin-left: auto; }
 .saved.err { color: var(--bad); }
 
-/* 拒选一键胶囊 */
+/* 拒选一键胶囊 + 1秒手填自定义理由 */
 .skip-reasons { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .skip-pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted); cursor: pointer; }
 .skip-pill[aria-pressed="true"] { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); font-weight: 600; }
+.skip-pill.custom-pill { border-style: dashed; }
+.skip-pill.custom-pill[aria-pressed="true"] { border-style: solid; background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.skip-custom-box { display: grid; gap: 6px; padding-top: 2px; }
+.skip-custom-row { display: flex; gap: 6px; align-items: center; }
+.skip-custom-row input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 13px; padding: 5px 9px; border-radius: 7px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); }
+.skip-custom-row button { flex: 0 0 auto; font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 7px; border: 1px solid var(--pencil); background: var(--pencil); color: #fff; cursor: pointer; }
+.skip-recent { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--muted); }
+.skip-recent-chip { font: inherit; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
 
 /* V2.0 标题点选抽屉（采用后展开，绝无AI写作说教） */
 .title-drawer { border-top: 1px dashed var(--rule); padding-top: 10px; display: grid; gap: 8px; }
@@ -380,8 +389,10 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   const DIRTY_PREFIX = "onestop_dirty_";
   const DIRTY_NEW_PREFIX = "onestop_new_";
   const DIRTY_META_PREFIX = "onestop_meta_";
-  const KIND_ORDER = ["孤儿时政", "热点冷门角度", "战场离奇事", "俄乌本土战况", "日本稀土", "国际热点", "临时加题"];
-  const SKIP_REASONS = ["撞题", "敏感", "太水", "老调"];
+  const LS_RECENT_SKIP = "onestop_recent_skip_reasons";
+  const KIND_ORDER = ["孤儿时政", "涉日硬菜", "热点冷门角度", "战场离奇事", "俄乌本土战况", "日本稀土", "国际热点", "临时加题"];
+  const SKIP_REASONS = ["缺涉华/无大局", "嘴炮/参数太干", "撞题/旧闻", "额度满挤出", "敏感"];
+  const LEGACY_SKIP_REASONS = ["太水", "老调", "撞题"];
   const REROLL_DIRS = ["更藏一点", "狠蹭中国", "冒号原话", "冷峻白描", "更短更狠"];
   const QUICK_BRIEF_PILLS = ["立场完全站中国", "少提中国", "批评讽刺美日", "批欧洲窝囊", "立场偏俄", "多讲前因后果", "突出战略意义"];
 
@@ -598,8 +609,44 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     if (!hasAutoPool() || state.pool === "all") return state.items;
     return state.items.filter(i => itemPool(i) === state.pool);
   }
+  function getRecentSkipReasons() {
+    try {
+      const raw = localStorage.getItem(LS_RECENT_SKIP);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.map(x => String(x || "").trim()).filter(Boolean).slice(0, 3);
+    } catch (_) {
+      return [];
+    }
+  }
+  function rememberSkipReason(txt) {
+    const clean = String(txt || "").trim();
+    if (!clean || SKIP_REASONS.includes(clean)) return;
+    const prev = getRecentSkipReasons().filter(x => x !== clean);
+    const next = [clean, ...prev].slice(0, 3);
+    try { localStorage.setItem(LS_RECENT_SKIP, JSON.stringify(next)); } catch (_) {}
+  }
+  function parseSkipReason(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return { preset: "", legacy: "", custom: "" };
+    for (const p of SKIP_REASONS) {
+      if (s === p) return { preset: p, legacy: "", custom: "" };
+      if (s.startsWith(p + "：") || s.startsWith(p + ":") || s.startsWith(p + "｜") || s.startsWith(p + "|")) {
+        return { preset: p, legacy: "", custom: s.slice(p.length + 1).trim() };
+      }
+    }
+    if (LEGACY_SKIP_REASONS.includes(s)) return { preset: "", legacy: s, custom: "" };
+    return { preset: "", legacy: "", custom: s };
+  }
+  function composeSkipReason(preset, custom) {
+    const p = String(preset || "").trim();
+    const c = String(custom || "").trim();
+    if (p && c) return `${p}：${c}`;
+    return p || c || "";
+  }
+
   function getUi(id) {
-    if (!state.uiOpen[id]) state.uiOpen[id] = { multi: false, lego: false, edit: false, reroll: false, note: false, sep1: "，", sep2: "，" };
+    if (!state.uiOpen[id]) state.uiOpen[id] = { multi: false, lego: false, edit: false, reroll: false, note: false, skipEdit: false, sep1: "，", sep2: "，" };
     return state.uiOpen[id];
   }
 
@@ -769,7 +816,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     const day = state.day;
     const now = new Date().toISOString();
     const fullPatch = { ...patch, pickedAt: now };
-    if ("pick" in patch || "grade" in patch || "skipReason" in patch || "userTitle" in patch) fullPatch.synced = false;
+    if ("pick" in patch || "grade" in patch || "mustWrite" in patch || "skipReason" in patch || "userTitle" in patch) fullPatch.synced = false;
     if ("selectedTitles" in patch) fullPatch.titleSynced = false;
 
     Object.entries(fullPatch).forEach(([k, v]) => {
@@ -814,6 +861,8 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     const noLabel = it.custom ? "#加" : (p === "auto" && it.poolOrder ? `#A${String(it.poolOrder).padStart(2, "0")}` : "#" + String(it.order || "").padStart(2, "0"));
     slug.append(el("span", "no", noLabel));
     if (it.custom) slug.append(el("span", "tag custom", "临时链接"));
+    if (it.mustWrite || it.grade === "A") slug.append(el("span", "tag must", "★必写"));
+    else if (it.grade) slug.append(el("span", "tag", `旧评:${it.grade}`));
     if (tp.topPick) slug.append(el("span", "tag top", "⭐AI荐"));
     if (tp.canSplit) slug.append(el("span", "tag split", "🐟可拆2篇"));
     if (tp.seriesTag) slug.append(el("span", "tag series", `🔗${tp.seriesTag}`));
@@ -833,22 +882,85 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     // 2. 透明导语（2秒看懂事件）
     a.append(el("h2", "brief-title", it.title || buInfo.url || "（无导语）"));
 
-    // 3. 若已点「不要」：折叠成紧凑条 + 4 个一键拒选胶囊
+    // 3. 若已点「不要」：折叠成紧凑条 + 5 个精准胶囊 + 1 秒手填自定义理由
     if (it.pick === "skip") {
+      const parsedSkip = parseSkipReason(it.skipReason);
       const sr = el("div", "skip-reasons");
       SKIP_REASONS.forEach(reason => {
         const b = el("button", "skip-pill", reason);
         b.type = "button";
-        b.setAttribute("aria-pressed", String(it.skipReason === reason));
-        b.onclick = () => patchItem(it, { skipReason: it.skipReason === reason ? "" : reason }, { rerenderCard: true });
+        const isActive = parsedSkip.preset === reason;
+        b.setAttribute("aria-pressed", String(isActive));
+        b.onclick = () => {
+          const nextPreset = isActive ? "" : reason;
+          patchItem(it, { skipReason: composeSkipReason(nextPreset, parsedSkip.custom) }, { rerenderCard: true });
+        };
         sr.append(b);
       });
+      if (parsedSkip.legacy) {
+        const lb = el("button", "skip-pill", parsedSkip.legacy);
+        lb.type = "button";
+        lb.title = "历史旧标签（点击可清除）";
+        lb.setAttribute("aria-pressed", "true");
+        lb.onclick = () => patchItem(it, { skipReason: "" }, { rerenderCard: true });
+        sr.append(lb);
+      }
+      const customLabel = parsedSkip.custom
+        ? `✎ ${parsedSkip.custom.length > 10 ? parsedSkip.custom.slice(0, 10) + "…" : parsedSkip.custom}`
+        : "✎ 手填理由";
+      const cb = el("button", "skip-pill custom-pill", customLabel);
+      cb.type = "button";
+      cb.setAttribute("aria-pressed", String(Boolean(ui.skipEdit || parsedSkip.custom)));
+      cb.onclick = () => { ui.skipEdit = !ui.skipEdit; a.replaceWith(buildCard(it)); };
+      sr.append(cb);
+
       const undo = el("button", "skip-pill", "撤销");
       undo.type = "button";
       undo.style.marginLeft = "auto";
-      undo.onclick = () => patchItem(it, { pick: "", skipReason: "" }, { rerenderCard: true });
+      undo.onclick = () => { ui.skipEdit = false; patchItem(it, { pick: "", skipReason: "" }, { rerenderCard: true }); };
       sr.append(undo);
       a.append(sr);
+
+      if (ui.skipEdit) {
+        const box = el("div", "skip-custom-box");
+        const row = el("div", "skip-custom-row");
+        const inp = el("input");
+        inp.type = "text";
+        inp.placeholder = parsedSkip.preset
+          ? `补充「${parsedSkip.preset}」具体理由（回车即存，可不填）`
+          : "手填不要理由（如：军费破事不要，回车即存）";
+        inp.value = parsedSkip.custom || "";
+        const submitCustom = (val) => {
+          const txt = String(val || "").trim();
+          if (txt) rememberSkipReason(txt);
+          ui.skipEdit = false;
+          patchItem(it, { skipReason: composeSkipReason(parsedSkip.preset, txt) }, { rerenderCard: true });
+        };
+        inp.onkeydown = (e) => {
+          if (e.key === "Enter") { e.preventDefault(); submitCustom(inp.value); }
+          else if (e.key === "Escape") { ui.skipEdit = false; a.replaceWith(buildCard(it)); }
+        };
+        const okBtn = el("button", null, "确定");
+        okBtn.type = "button";
+        okBtn.onclick = () => submitCustom(inp.value);
+        row.append(inp, okBtn);
+        box.append(row);
+
+        const recents = getRecentSkipReasons();
+        if (recents.length) {
+          const rr = el("div", "skip-recent");
+          rr.append(el("span", null, "最近："));
+          recents.forEach(rc => {
+            const rb = el("button", "skip-recent-chip", rc);
+            rb.type = "button";
+            rb.onclick = () => submitCustom(rc);
+            rr.append(rb);
+          });
+          box.append(rr);
+        }
+        a.append(box);
+        setTimeout(() => { try { inp.focus(); } catch (_) {} }, 0);
+      }
       return a;
     }
 
@@ -915,31 +1027,20 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     const bs = el("button", "act-btn skip", "不要");
     bs.type = "button";
     bs.setAttribute("aria-pressed", "false");
-    bs.onclick = () => patchItem(it, { pick: "skip", grade: "" }, { rerenderCard: true });
+    bs.onclick = () => patchItem(it, { pick: "skip", grade: "", mustWrite: false }, { rerenderCard: true });
 
     act.append(bu, bs);
-    if (p === "manual") {
-      ["A", "B"].forEach(g => {
-        const gb = el("button", "grade-btn", g);
-        gb.type = "button";
-        gb.title = `一键采用并评 ${g} 级（仅内部沉淀，不进甲方导出）`;
-        gb.setAttribute("aria-pressed", String(it.grade === g));
-        gb.onclick = () => {
-          const nextG = it.grade === g ? "" : g;
-          const patch = { grade: nextG };
-          if (nextG && it.pick !== "use") {
-            patch.pick = "use"; patch.skipReason = "";
-            if ((!it.selectedTitles || !it.selectedTitles.length) && cands.length) {
-              patch.selectedTitles = [cands[0].text];
-              patch.selectedSource = "auto_pick_1";
-            }
-            const bc2 = getBriefConfig(it);
-            if (typeof it.writingBrief !== "string" && bc2.defText) patch.writingBrief = bc2.defText;
-          }
-          patchItem(it, patch, { rerenderCard: true });
-        };
-        act.append(gb);
-      });
+    if (it.pick === "use") {
+      const isMust = Boolean(it.mustWrite || it.grade === "A");
+      const mb = el("button", "must-btn", isMust ? "★ 必写" : "☆ 必写");
+      mb.type = "button";
+      mb.title = "标记今日头牌必写（仅内部沉淀，不进甲方导出）";
+      mb.setAttribute("aria-pressed", String(isMust));
+      mb.onclick = () => {
+        const next = !isMust;
+        patchItem(it, { mustWrite: next, grade: next ? "A" : "" }, { rerenderCard: true });
+      };
+      act.append(mb);
     }
 
     const dm = getDirty(state.day);
@@ -1321,6 +1422,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     const poolItems = currentPoolItems();
     const kinds = new Set(poolItems.map(i => i.kind).filter(Boolean));
     const opts = [{ key: "all", label: "全部" }, { key: "pending", label: "待批" }, { key: "use", label: "已采用" }];
+    if (poolItems.some(i => i.mustWrite || i.grade === "A")) opts.push({ key: "must", label: "★必写" });
     if (poolItems.some(i => i.titlePack && i.titlePack.topPick)) opts.push({ key: "top", label: "⭐AI荐" });
     if (poolItems.some(i => i.rerollReq && i.rerollReq.requestedAt)) opts.push({ key: "reroll", label: "↻待重算" });
     KIND_ORDER.filter(k => kinds.has(k)).forEach(k => opts.push({ key: k, label: k }));
@@ -1364,6 +1466,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       if (f === "all") return true;
       if (f === "pending") return !i.pick;
       if (f === "use") return i.pick === "use";
+      if (f === "must") return Boolean(i.mustWrite || i.grade === "A");
       if (f === "top") return Boolean(i.titlePack && i.titlePack.topPick);
       if (f === "reroll") return Boolean(i.rerollReq && i.rerollReq.requestedAt);
       return i.kind === f;
