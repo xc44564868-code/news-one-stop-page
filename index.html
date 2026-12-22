@@ -744,7 +744,8 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
 
   function scheduleFlush(day) {
     if (state.timers[day]) clearTimeout(state.timers[day]);
-    state.timers[day] = setTimeout(() => { state.timers[day] = null; flushDay(day); }, 450);
+    const delay = state.mode === "local" ? 300 : 2500;
+    state.timers[day] = setTimeout(() => { state.timers[day] = null; flushDay(day); }, delay);
   }
 
   async function flushDay(day) {
@@ -964,10 +965,10 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       return a;
     }
 
-    // 4. 未批时：静默预览 1 条 V2.0 主推标题
+    // 4. 未批时：静默预览 1 条主推标题
     if (it.pick !== "use" && cands.length) {
       const ph = el("p", "preview-hook");
-      ph.append(el("small", null, "V2.0主推"), cands[0].text);
+      ph.append(el("small", null, "主推"), cands[0].text);
       a.append(ph);
     }
 
@@ -1049,11 +1050,11 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     act.append(saved);
     a.append(act);
 
-    // 7. 若已「采用」：展开 V2.0 标题点选 + 乐高拼装抽屉
+    // 7. 若已「采用」：展开标题点选 + 乐高拼装抽屉
     if (it.pick === "use") {
       const drawer = el("div", "title-drawer");
       const hd = el("div", "td-head");
-      hd.append(el("b", null, cands.length ? `点选定稿标题（${cands.length} 条 V2.0 候选）` : "暂无预计算标题（可手写或标记待算）"));
+      hd.append(el("b", null, cands.length ? `点选定稿标题（${cands.length} 条候选）` : "暂无预计算标题（可手写或标记待算）"));
 
       const tools = el("div", "td-tools");
       if (cands.length > 1) {
@@ -1814,11 +1815,20 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     await boot(true);
   };
 
+  function flushAllPendingNow() {
+    Object.keys(state.timers).forEach(d => {
+      if (state.timers[d]) {
+        clearTimeout(state.timers[d]);
+        state.timers[d] = null;
+        flushDay(d);
+      }
+    });
+  }
+
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      Object.keys(state.timers).forEach(d => { if (state.timers[d]) { clearTimeout(state.timers[d]); state.timers[d] = null; flushDay(d); } });
-    }
+    if (document.visibilityState === "hidden") flushAllPendingNow();
   });
+  window.addEventListener("pagehide", flushAllPendingNow);
 
   boot();
 })();
