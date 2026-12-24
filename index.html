@@ -176,16 +176,22 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
 .cand-meta .star { color: var(--pencil); font-weight: 600; font-family: var(--sans); }
 .cand-meta .bdg { background: var(--sheet); border: 1px solid var(--rule); padding: 0 5px; border-radius: 4px; font-family: var(--sans); }
 
-/* 三段乐高拼装器 */
+/* 自由乐高拼装器 */
 .sub-panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
 .sub-panel.lego { border-color: color-mix(in srgb, var(--lego) 45%, var(--rule)); }
+.lego-hint { font-size: 11.5px; color: var(--muted); }
 .lego-row { display: grid; gap: 4px; }
 .lego-label { font-size: 11.5px; color: var(--lego); font-weight: 600; }
-.lego-chips { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
-.lego-chips::-webkit-scrollbar { display: none; }
-.lego-chip { flex: 0 0 auto; white-space: nowrap; font-family: var(--serif); font-size: 14px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.lego-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
+.lego-chip { font-family: var(--serif); font-size: 14px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; text-align: left; line-height: 1.35; }
 .lego-chip[aria-pressed="true"] { background: var(--lego); border-color: var(--lego); color: #fff; }
-.lego-preview { background: var(--sheet); border: 1px dashed var(--lego); border-radius: 7px; padding: 8px 10px; font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--ink); min-height: 2.2em; }
+.lego-preview { background: var(--sheet); border: 1px dashed var(--lego); border-radius: 7px; padding: 8px 10px; font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--ink); min-height: 2.2em; display: grid; gap: 6px; }
+.lego-preview-txt { line-height: 1.45; }
+.lego-preview-txt.empty { font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--muted); }
+.lego-seq-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--lego) 30%, var(--rule)); font-family: var(--sans); font-size: 12px; font-weight: 400; }
+.lego-seq-seg { background: var(--lego-soft); color: var(--lego); padding: 2px 7px; border-radius: 5px; font-family: var(--serif); font-size: 12.5px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lego-joiner { font: inherit; font-family: var(--mono); font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--lego); background: var(--sheet); color: var(--lego); cursor: pointer; line-height: 1.35; }
+.lego-joiner:active { background: var(--lego); color: #fff; }
 .lego-foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 12px; }
 
 .edit-box textarea, .edit-box input { width: 100%; font-family: var(--serif); font-size: 16px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 7px; background: var(--sheet); color: var(--ink); }
@@ -311,7 +317,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   <main id="list">
     <div class="empty">
       <h2>正在加载选题…</h2>
-      <p>支持单手点选「采用 / 不要」、点选 V2.0 爆款标题、三段乐高 3 秒拼标题，以及一键导出甲方纯净版 <code>.md</code> / <code>.docx</code>。</p>
+      <p>支持单手点选「采用 / 不要」、点选 V2.0 爆款标题、自由乐高拼装 3 秒拼标题，以及一键导出甲方纯净版 <code>.md</code> / <code>.docx</code>。</p>
     </div>
   </main>
 </div>
@@ -474,26 +480,35 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     }).filter(c => c.text);
   }
 
-  function getLego(it) {
-    const tp = it && it.titlePack;
-    if (tp && tp.lego && Array.isArray(tp.lego.heads) && tp.lego.heads.length && Array.isArray(tp.lego.tails) && tp.lego.tails.length) {
-      return { heads: tp.lego.heads, mids: tp.lego.mids || [], tails: tp.lego.tails };
+  function getLegoGroups(it) {
+    const cands = getCandidates(it).slice(0, 4);
+    if (cands.length) {
+      const groups = [];
+      cands.forEach((c, idx) => {
+        const parts = c.text.split(/[，,：:！？!?；;]/).map(x => x.trim()).filter(Boolean);
+        if (!parts.length) return;
+        if (/[？?]$/.test(c.text) && !/[？?]$/.test(parts[parts.length - 1])) {
+          parts[parts.length - 1] += "？";
+        }
+        groups.push({
+          rank: c.rank || idx + 1,
+          tag: c.tag || (idx < 2 ? "主推" : "备选"),
+          clauses: parts,
+        });
+      });
+      if (groups.length) return groups;
     }
-    const cands = getCandidates(it);
-    const h = [], m = [], t = [];
-    const sh = new Set(), sm = new Set(), st = new Set();
-    cands.forEach(c => {
-      const parts = c.text.split(/[，,：:！？!?；;]/).map(x => x.trim()).filter(Boolean);
-      if (parts.length < 2) return;
-      const p0 = parts[0];
-      let pLast = parts[parts.length - 1];
-      if (/[？?]$/.test(c.text) && !/[？?]$/.test(pLast)) pLast += "？";
-      const pMid = parts.length >= 3 ? parts.slice(1, -1).join("，") : "";
-      if (p0 && !sh.has(p0)) { sh.add(p0); h.push(p0); }
-      if (pMid && !sm.has(pMid)) { sm.add(pMid); m.push(pMid); }
-      if (pLast && !st.has(pLast)) { st.add(pLast); t.push(pLast); }
-    });
-    return { heads: h.slice(0, 6), mids: m.slice(0, 6), tails: t.slice(0, 6) };
+    const tp = it && it.titlePack;
+    const lg = tp && tp.lego;
+    if (lg && typeof lg === "object") {
+      if (Array.isArray(lg.groups) && lg.groups.length) return lg.groups;
+      const fallback = [];
+      if (Array.isArray(lg.heads) && lg.heads.length) fallback.push({ rank: 1, tag: "起手", clauses: lg.heads });
+      if (Array.isArray(lg.mids) && lg.mids.length) fallback.push({ rank: 2, tag: "中段", clauses: lg.mids });
+      if (Array.isArray(lg.tails) && lg.tails.length) fallback.push({ rank: 3, tag: "收尾", clauses: lg.tails });
+      return fallback;
+    }
+    return [];
   }
 
   function getAllDirectUrls(it) {
@@ -597,7 +612,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     dayDocs: {}, dayShas: {},
     dirty: {}, dirtyNew: {}, dirtyMeta: {},
     timers: {}, inFlight: {}, savedEls: {},
-    uiOpen: {}, // itemId -> { multi, lego, edit, reroll, note, legoH, legoM, legoT, sep1, sep2 }
+    uiOpen: {}, // itemId -> { multi, lego, edit, reroll, note, skipEdit, legoSeq }
     pool: initialPool || "manual",
     userPickedPool: Boolean(initialPool),
     filter: "all",
@@ -646,7 +661,8 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   }
 
   function getUi(id) {
-    if (!state.uiOpen[id]) state.uiOpen[id] = { multi: false, lego: false, edit: false, reroll: false, note: false, skipEdit: false, sep1: "，", sep2: "，" };
+    if (!state.uiOpen[id]) state.uiOpen[id] = { multi: false, lego: false, edit: false, reroll: false, note: false, skipEdit: false, legoSeq: [] };
+    if (!Array.isArray(state.uiOpen[id].legoSeq)) state.uiOpen[id].legoSeq = [];
     return state.uiOpen[id];
   }
 
@@ -1138,74 +1154,98 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
         drawer.append(cl);
       }
 
-      // 🧩 三段乐高拼装器
+      // 🧩 自由顺序乐高拼装器（跨标题任意组合，点选即按顺序拼接，点连接符切换 ，↔：）
       if (ui.lego && cands.length >= 2) {
-        const lego = getLego(it);
-        if (ui.legoH == null && lego.heads[0]) ui.legoH = lego.heads[0];
-        if (ui.legoM == null && lego.mids[0]) ui.legoM = lego.mids[0];
-        if (ui.legoT == null && lego.tails[0]) ui.legoT = lego.tails[0];
+        const groups = getLegoGroups(it);
+        if (!Array.isArray(ui.legoSeq)) ui.legoSeq = [];
+        const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
+        const orderMark = (idx) => (idx < CIRCLED.length ? CIRCLED[idx] : `${idx + 1}.`);
 
         const lp = el("div", "sub-panel lego");
-        const compose = () => {
-          const parts = [];
-          if (ui.legoH) parts.push(ui.legoH);
-          if (ui.legoM) parts.push((parts.length ? (ui.sep1 || "，") : "") + ui.legoM);
-          if (ui.legoT) parts.push((parts.length ? (ui.sep2 || "，") : "") + ui.legoT);
-          return parts.join("");
-        };
+        const compose = () => ui.legoSeq.map((seg, i) => seg.text + (i < ui.legoSeq.length - 1 ? (seg.sep || "，") : "")).join("");
 
-        const pv = el("div", "lego-preview", compose());
-        const cntEl = el("span", null, `${compose().length} 字`);
-        const updatePv = () => { const txt = compose(); pv.textContent = txt || "请点选下方积木…"; cntEl.textContent = `${txt.length} 字`; };
+        const renderLegoPanel = () => {
+          lp.textContent = "";
+          lp.append(el("div", "lego-hint", "自由乐高：按任意顺序点击下方任意短句即可拼装（再点取消，可跨标题任选组合）"));
 
-        const mkRow = (label, arr, key, allowNone) => {
-          const rw = el("div", "lego-row");
-          rw.append(el("div", "lego-label", label));
-          const ch = el("div", "lego-chips");
-          if (allowNone) {
-            const nb = el("button", "lego-chip", "（跳过）");
-            nb.type = "button"; nb.setAttribute("aria-pressed", String(!ui[key]));
-            nb.onclick = () => { ui[key] = ""; ch.querySelectorAll(".lego-chip").forEach(x => x.setAttribute("aria-pressed", String(x === nb))); updatePv(); };
-            ch.append(nb);
-          }
-          arr.forEach(seg => {
-            const b = el("button", "lego-chip", seg);
-            b.type = "button"; b.setAttribute("aria-pressed", String(ui[key] === seg));
-            b.onclick = () => {
-              ui[key] = seg;
-              ch.querySelectorAll(".lego-chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-              updatePv();
-            };
-            ch.append(b);
+          groups.forEach(g => {
+            const rw = el("div", "lego-row");
+            rw.append(el("div", "lego-label", `#${g.rank} ${g.tag}`));
+            const ch = el("div", "lego-chips");
+            (g.clauses || []).forEach((seg, cIdx) => {
+              const key = `${g.rank}-${cIdx}`;
+              const pos = ui.legoSeq.findIndex(x => x.key === key);
+              const isSel = pos >= 0;
+              const b = el("button", "lego-chip", isSel ? `${orderMark(pos)} ${seg}` : seg);
+              b.type = "button";
+              b.setAttribute("aria-pressed", String(isSel));
+              b.onclick = () => {
+                const curPos = ui.legoSeq.findIndex(x => x.key === key);
+                if (curPos >= 0) ui.legoSeq.splice(curPos, 1);
+                else ui.legoSeq.push({ key, text: seg, sep: "，" });
+                renderLegoPanel();
+              };
+              ch.append(b);
+            });
+            rw.append(ch);
+            lp.append(rw);
           });
-          rw.append(ch);
-          return rw;
+
+          const txt = compose();
+          const pv = el("div", "lego-preview");
+          const pvTxt = el("div", "lego-preview-txt" + (txt ? "" : " empty"), txt || "请按顺序点选上方任意短句积木…");
+          pv.append(pvTxt);
+
+          if (ui.legoSeq.length >= 2) {
+            const seqBar = el("div", "lego-seq-preview");
+            ui.legoSeq.forEach((seg, i) => {
+              seqBar.append(el("span", "lego-seq-seg", `${orderMark(i)} ${seg.text}`));
+              if (i < ui.legoSeq.length - 1) {
+                const jBtn = el("button", "lego-joiner", seg.sep || "，");
+                jBtn.type = "button";
+                jBtn.title = "点击切换逗号/冒号";
+                jBtn.onclick = () => {
+                  ui.legoSeq[i].sep = (ui.legoSeq[i].sep || "，") === "，" ? "：" : "，";
+                  renderLegoPanel();
+                };
+                seqBar.append(jBtn);
+              }
+            });
+            pv.append(seqBar);
+          }
+          lp.append(pv);
+
+          const lf = el("div", "lego-foot");
+          const left = el("div", "row");
+          left.append(el("span", null, `${txt.length} 字`));
+          const backBtn = el("button", "td-tool", "⌫ 退格");
+          backBtn.type = "button";
+          backBtn.disabled = ui.legoSeq.length === 0;
+          backBtn.onclick = () => { ui.legoSeq.pop(); renderLegoPanel(); };
+          const clrBtn = el("button", "td-tool", "清空");
+          clrBtn.type = "button";
+          clrBtn.disabled = ui.legoSeq.length === 0;
+          clrBtn.onclick = () => { ui.legoSeq = []; renderLegoPanel(); };
+          left.append(backBtn, clrBtn);
+
+          const useBtn = el("button", "btn-primary", "✓ 用这条拼装标题");
+          useBtn.type = "button";
+          useBtn.style.padding = "5px 12px";
+          useBtn.style.fontSize = "13px";
+          useBtn.disabled = !txt.trim();
+          useBtn.onclick = () => {
+            const finalTxt = compose().trim();
+            if (!finalTxt) return;
+            const next = ui.multi ? [...selTitles.filter(x => x !== finalTxt), finalTxt] : [finalTxt];
+            ui.lego = false;
+            patchItem(it, { selectedTitles: next, selectedSource: "lego" }, { rerenderCard: true });
+            toast("已采用自由乐高拼装标题");
+          };
+          lf.append(left, useBtn);
+          lp.append(lf);
         };
 
-        lp.append(
-          mkRow("① 点选起手（左滑更多）", lego.heads, "legoH", false),
-          mkRow("② 点选中段", lego.mids, "legoM", true),
-          mkRow("③ 点选收尾", lego.tails, "legoT", false),
-          pv
-        );
-
-        const lf = el("div", "lego-foot");
-        const sepBtn = el("button", "td-tool", `尾段符号: ${ui.sep2}`);
-        sepBtn.type = "button";
-        sepBtn.onclick = () => { ui.sep2 = ui.sep2 === "，" ? "：" : "，"; sepBtn.textContent = `尾段符号: ${ui.sep2}`; updatePv(); };
-        const useBtn = el("button", "btn-primary", "✓ 用这条拼装标题");
-        useBtn.type = "button"; useBtn.style.padding = "5px 12px"; useBtn.style.fontSize = "13px";
-        useBtn.onclick = () => {
-          const txt = compose().trim();
-          if (!txt) return;
-          const next = ui.multi ? [...selTitles.filter(x => x !== txt), txt] : [txt];
-          ui.lego = false;
-          patchItem(it, { selectedTitles: next, selectedSource: "lego" }, { rerenderCard: true });
-          toast("已采用乐高拼装标题");
-        };
-        const left = el("div", "row"); left.append(cntEl, sepBtn);
-        lf.append(left, useBtn);
-        lp.append(lf);
+        renderLegoPanel();
         drawer.append(lp);
       }
 
