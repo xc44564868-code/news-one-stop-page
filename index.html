@@ -78,6 +78,11 @@ nav.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
 .banner button { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 6px; cursor: pointer; border: 1px solid currentColor; background: var(--sheet); color: var(--ink); }
 .banner.auto-bar button { background: var(--auto); border-color: var(--auto); color: #fff; }
 .banner.top-bar button { background: var(--ok); border-color: var(--ok); color: #fff; }
+.banner.lock-bar { background: var(--sheet); border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--rule)); }
+.banner.lock-bar.locked { background: var(--ok-soft); border-color: var(--ok); }
+.banner.lock-bar .lock-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.banner.lock-bar button.lock-main { background: var(--ok); border-color: var(--ok); color: #fff; }
+.banner.lock-bar button.lock-sec { background: var(--paper); border-color: var(--rule); color: var(--muted); font-weight: 500; font-size: 11.5px; padding: 4px 9px; }
 .banner button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .setup { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 10px; margin-top: 12px; }
@@ -95,10 +100,16 @@ main { display: grid; gap: 12px; margin-top: 12px; }
 article.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 11px; padding: 14px 14px 12px; display: grid; gap: 8px; min-width: 0; }
 article.card.use { border-color: var(--pencil); box-shadow: inset 4px 0 0 var(--pencil); }
 article.card.auto-item.use { border-color: var(--auto); box-shadow: inset 4px 0 0 var(--auto); }
+article.card.use.backup { border-style: dashed; border-color: var(--warn); box-shadow: inset 4px 0 0 var(--warn); opacity: 0.86; }
 article.card.skip { opacity: 0.56; padding-block: 10px; gap: 6px; }
 
 .slug { display: flex; flex-wrap: wrap; gap: 5px 7px; align-items: center; font-size: 11.5px; color: var(--muted); }
 .slug .no { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+.seq-badge { font-family: var(--mono); font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 5px; letter-spacing: 0.02em; }
+.seq-badge.write { background: var(--pencil); color: #fff; }
+article.card.auto-item .seq-badge.write { background: var(--auto); color: #fff; }
+.seq-badge.backup { background: var(--warn-soft); color: var(--warn); border: 1px dashed var(--warn); }
+.orig-no { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400; opacity: 0.82; }
 .tag { font-size: 11.5px; padding: 1px 7px; border-radius: 4px; background: var(--paper); color: var(--muted); }
 .tag.top { background: var(--pencil-soft); color: var(--pencil); font-weight: 600; }
 .tag.split { background: var(--lego-soft); color: var(--lego); font-weight: 600; }
@@ -138,6 +149,8 @@ article.card.auto-item .act-btn.use[aria-pressed="true"] { background: var(--aut
 .act-btn.skip[aria-pressed="true"] { background: var(--muted); border-color: var(--muted); color: var(--sheet); }
 .must-btn { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted); cursor: pointer; min-height: 36px; }
 .must-btn[aria-pressed="true"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.queue-btn { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--ok); background: var(--ok-soft); color: var(--ok); cursor: pointer; min-height: 36px; }
+.queue-btn[aria-pressed="false"] { border-color: var(--warn); border-style: dashed; background: var(--warn-soft); color: var(--warn); }
 .saved { font-size: 11.5px; color: var(--muted); margin-left: auto; }
 .saved.err { color: var(--bad); }
 
@@ -215,6 +228,9 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
 .dock > button { pointer-events: auto; border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; padding: 10px 18px; display: flex; align-items: center; gap: 6px; border: 1px solid transparent; }
 .dock-export { background: var(--pencil); color: #fff; }
 .dock-export:disabled { opacity: 0.55; }
+.dock-lock { background: var(--ok); color: #fff; }
+.dock-lock.locked { background: var(--sheet); color: var(--ok); border-color: var(--ok) !important; }
+.dock-lock:disabled { opacity: 0.5; }
 .dock-top { background: color-mix(in srgb, var(--sheet) 94%, transparent); color: var(--ink); border-color: var(--rule) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-family: var(--mono); font-size: 12px !important; padding: 10px 13px !important; }
 
 /* 弹窗 / 底部抽屉（导出台 + 加临时链接） */
@@ -239,6 +255,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
 .order-list { display: grid; gap: 6px; max-height: 36dvh; overflow-y: auto; }
 .order-row { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 9px; }
 .order-num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--pencil); min-width: 24px; }
+.order-num.backup { color: var(--warn); }
 .order-info { flex: 1 1 auto; min-width: 0; }
 .order-info .ot { font-family: var(--serif); font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .order-info .ou { font-family: var(--mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -291,6 +308,17 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     <button id="btn-apply-top" type="button">一键预选</button>
   </div>
 
+  <div class="banner lock-bar" id="lock-bar" hidden>
+    <div>
+      <strong id="lock-bar-title">今日开写清单</strong>
+      <small id="lock-bar-sub">点击锁定固化 #01~#N 编号，补加新题自动顺延不漂移</small>
+    </div>
+    <div class="lock-btns">
+      <button class="lock-main" id="btn-lock-write" type="button">🔒 锁定今日开写 (0篇)</button>
+      <button class="lock-sec" id="btn-renumber-write" type="button">重排 1~N</button>
+    </div>
+  </div>
+
   <div class="banner auto-bar" id="auto-bar" hidden>
     <div id="auto-bar-info"></div>
     <button id="btn-confirm-auto" type="button">确认已选，交给 Bot</button>
@@ -323,6 +351,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
 </div>
 
 <div class="dock">
+  <button class="dock-lock" id="btn-dock-lock" type="button" hidden>🔒 锁定开写 (0篇)</button>
   <button class="dock-export" id="btn-open-export" type="button">📋 导出甲方 .md (<span id="dock-cnt">0</span>)</button>
   <button class="dock-top" id="btn-scroll-top" type="button"><span id="dock-rem">剩 0</span> · ↑</button>
 </div>
@@ -340,6 +369,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
         <label><input type="radio" name="exp-pool" value="manual" checked> 仅手动池</label>
         <label><input type="radio" name="exp-pool" value="all"> 全部已选</label>
         <label><input type="radio" name="exp-pool" value="auto"> 仅自动池</label>
+        <label><input type="checkbox" id="opt-inc-backup"> 包含备选暂存</label>
         <label><input type="checkbox" id="opt-split-multi"> 同条2标题拆成两号</label>
         <label><input type="checkbox" id="opt-blank-line"> 条间加空行</label>
         <label><input type="checkbox" id="opt-inc-notes"> 附带手写备注</label>
@@ -624,6 +654,50 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     if (!hasAutoPool() || state.pool === "all") return state.items;
     return state.items.filter(i => itemPool(i) === state.pool);
   }
+  function isBackupItem(it) { return Boolean(it && it.pick === "use" && it.writeQueue === "backup"); }
+  function isWriteItem(it) { return Boolean(it && it.pick === "use" && it.writeQueue !== "backup"); }
+  function validDailySeq(it) {
+    const v = it && it.dailySeq;
+    return (typeof v === "number" && Number.isInteger(v) && v > 0) ? v : null;
+  }
+  function getDayWriteLock(day = state.day) {
+    const doc = day && state.dayDocs[day];
+    return (doc && doc.writeLock && typeof doc.writeLock === "object" && doc.writeLock.lockedAt) ? doc.writeLock : null;
+  }
+  function fallbackSeqCmp(a, b) {
+    const oa = typeof a.exportOrder === "number" ? a.exportOrder : (100000 + (a.order || 0));
+    const ob = typeof b.exportOrder === "number" ? b.exportOrder : (100000 + (b.order || 0));
+    return oa - ob || (a.order || 0) - (b.order || 0);
+  }
+  function computeQueueDisplay(items) {
+    const used = (items || []).filter(i => i.pick === "use");
+    const writes = used.filter(i => i.writeQueue !== "backup");
+    const backups = used.filter(i => i.writeQueue === "backup");
+    const lockedWrites = writes.filter(i => validDailySeq(i) !== null)
+      .sort((a, b) => validDailySeq(a) - validDailySeq(b) || fallbackSeqCmp(a, b));
+    const unlockedWrites = writes.filter(i => validDailySeq(i) === null).sort(fallbackSeqCmp);
+    const map = {};
+    let maxSeq = 0;
+    const orderedWrites = [];
+    lockedWrites.forEach(it => {
+      const seq = validDailySeq(it);
+      if (seq > maxSeq) maxSeq = seq;
+      map[it.id] = { isBackup: false, seq, isLocked: true };
+      orderedWrites.push(it);
+    });
+    unlockedWrites.forEach(it => {
+      maxSeq++;
+      map[it.id] = { isBackup: false, seq: maxSeq, isLocked: false };
+      orderedWrites.push(it);
+    });
+    const orderedBackups = backups.slice().sort(fallbackSeqCmp);
+    let bSeq = maxSeq;
+    orderedBackups.forEach(it => {
+      bSeq++;
+      map[it.id] = { isBackup: true, seq: bSeq, isLocked: false };
+    });
+    return { map, orderedWrites, orderedBackups, writeCount: orderedWrites.length, backupCount: orderedBackups.length, maxWriteSeq: maxSeq };
+  }
   function getRecentSkipReasons() {
     try {
       const raw = localStorage.getItem(LS_RECENT_SKIP);
@@ -702,6 +776,18 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   const saveDirtyMeta = d => saveLS(DIRTY_META_PREFIX, d, getDirtyMeta(d), !getDirtyMeta(d));
   const hasPending = d => Object.keys(getDirty(d)).length > 0 || getDirtyNew(d).length > 0 || Boolean(getDirtyMeta(d));
 
+  function setDirtyMetaKey(day, key, val) {
+    let cur = getDirtyMeta(day);
+    if (!cur || typeof cur !== "object") cur = {};
+    else cur = { ...cur };
+    if (!("autoPool" in cur) && !("writeLock" in cur) && ("readyToDispatch" in cur || "confirmedAt" in cur)) {
+      cur = { autoPool: cur };
+    }
+    cur[key] = val;
+    state.dirtyMeta[day] = cur;
+    saveDirtyMeta(day);
+  }
+
   function ghHeaders() {
     return { "Authorization": "Bearer " + state.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
   }
@@ -741,8 +827,26 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       }
     });
     if (dirtyMeta && typeof dirtyMeta === "object") {
-      doc.autoPool = Object.assign({}, doc.autoPool || {}, dirtyMeta);
-      touched = true;
+      const hasWrapped = ("autoPool" in dirtyMeta) || ("writeLock" in dirtyMeta);
+      if (hasWrapped) {
+        if ("autoPool" in dirtyMeta) {
+          if (dirtyMeta.autoPool === null) delete doc.autoPool;
+          else if (dirtyMeta.autoPool && typeof dirtyMeta.autoPool === "object") {
+            doc.autoPool = Object.assign({}, doc.autoPool || {}, dirtyMeta.autoPool);
+          }
+          touched = true;
+        }
+        if ("writeLock" in dirtyMeta) {
+          if (dirtyMeta.writeLock === null) delete doc.writeLock;
+          else if (dirtyMeta.writeLock && typeof dirtyMeta.writeLock === "object") {
+            doc.writeLock = { ...dirtyMeta.writeLock };
+          }
+          touched = true;
+        }
+      } else {
+        doc.autoPool = Object.assign({}, doc.autoPool || {}, dirtyMeta);
+        touched = true;
+      }
     }
     doc.count = items.length;
     doc.manualCount = items.filter(i => itemPool(i) !== "auto").length;
@@ -777,7 +881,15 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     try {
       if (state.mode === "local") {
         const body = { patches: dm, newItems: dn };
-        if (dmeta) body.autoPool = dmeta;
+        if (dmeta && typeof dmeta === "object") {
+          const hasWrapped = ("autoPool" in dmeta) || ("writeLock" in dmeta);
+          if (hasWrapped) {
+            if ("autoPool" in dmeta) body.autoPool = dmeta.autoPool;
+            if ("writeLock" in dmeta) body.writeLock = dmeta.writeLock;
+          } else {
+            body.autoPool = dmeta;
+          }
+        }
         const r = await fetch(`/api/day/${encodeURIComponent(day)}`, {
           method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
         });
@@ -819,7 +931,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       }
       markSaved(day, doneIds, "已保存 ✓", false);
       status("");
-      if (day === state.day) renderAutoBar();
+      if (day === state.day) { renderAutoBar(); renderLockBar(); }
     } catch (e) {
       markSaved(day, snapIds, "暂存本地", true);
       status(`同步失败（${e.message || "网络异常"}），已暂存本地，点「刷新」可自动重传。`, true);
@@ -847,6 +959,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     dm[it.id] = Object.assign({}, dm[it.id] || {}, fullPatch);
     saveDirty(day);
     renderTally();
+    renderLockBar();
     renderAutoBar();
     renderTopPickBar();
 
@@ -861,7 +974,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     scheduleFlush(day);
   }
 
-  function buildCard(it) {
+  function buildCard(it, qdMap) {
     const p = itemPool(it);
     const ui = getUi(it.id);
     const cands = getCandidates(it);
@@ -869,14 +982,25 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     const directSrcs = getDirectSources(it);
     const buInfo = bestUrl(it);
     const selTitles = Array.isArray(it.selectedTitles) ? it.selectedTitles.filter(Boolean) : [];
+    const qMap = qdMap || (it.pick === "use" ? computeQueueDisplay(currentPoolItems()).map : null);
+    const qInfo = (it.pick === "use" && qMap) ? qMap[it.id] : null;
+    const isBackup = isBackupItem(it);
 
-    const a = el("article", "card" + (p === "auto" ? " auto-item" : "") + (it.pick === "use" ? " use" : it.pick === "skip" ? " skip" : ""));
+    const a = el("article", "card" + (p === "auto" ? " auto-item" : "") + (it.pick === "use" ? (" use" + (isBackup ? " backup" : "")) : it.pick === "skip" ? " skip" : ""));
     a.dataset.id = it.id;
 
     // 1. 顶部徽章行
     const slug = el("div", "slug");
     const noLabel = it.custom ? "#加" : (p === "auto" && it.poolOrder ? `#A${String(it.poolOrder).padStart(2, "0")}` : "#" + String(it.order || "").padStart(2, "0"));
-    slug.append(el("span", "no", noLabel));
+    if (it.pick === "use" && qInfo) {
+      const seqNum = String(qInfo.seq).padStart(2, "0");
+      slug.append(
+        el("span", "seq-badge " + (qInfo.isBackup ? "backup" : "write"), qInfo.isBackup ? `备#${seqNum}` : `#${seqNum}`),
+        el("span", "orig-no", `原${noLabel}`)
+      );
+    } else {
+      slug.append(el("span", "no", noLabel));
+    }
     if (it.custom) slug.append(el("span", "tag custom", "临时链接"));
     if (it.mustWrite || it.grade === "A") slug.append(el("span", "tag must", "★必写"));
     else if (it.grade) slug.append(el("span", "tag", `旧评:${it.grade}`));
@@ -1026,9 +1150,9 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     bu.setAttribute("aria-pressed", String(it.pick === "use"));
     bu.onclick = () => {
       if (it.pick === "use") {
-        patchItem(it, { pick: "" }, { rerenderCard: true });
+        patchItem(it, { pick: "", writeQueue: null, dailySeq: null }, { rerenderList: true });
       } else {
-        const patch = { pick: "use", skipReason: "" };
+        const patch = { pick: "use", writeQueue: "write", skipReason: "" };
         if ((!it.selectedTitles || !it.selectedTitles.length) && cands.length) {
           patch.selectedTitles = [cands[0].text];
           patch.selectedSource = "auto_pick_1";
@@ -1037,17 +1161,30 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
         if (typeof it.writingBrief !== "string" && bc.defText) {
           patch.writingBrief = bc.defText;
         }
-        patchItem(it, patch, { rerenderCard: true });
+        patchItem(it, patch, { rerenderList: true });
       }
     };
 
     const bs = el("button", "act-btn skip", "不要");
     bs.type = "button";
     bs.setAttribute("aria-pressed", "false");
-    bs.onclick = () => patchItem(it, { pick: "skip", grade: "", mustWrite: false }, { rerenderCard: true });
+    bs.onclick = () => patchItem(it, { pick: "skip", grade: "", mustWrite: false, writeQueue: null, dailySeq: null }, { rerenderList: true });
 
     act.append(bu, bs);
     if (it.pick === "use") {
+      const qb = el("button", "queue-btn", isBackup ? "备选暂存" : "✓ 今日开写");
+      qb.type = "button";
+      qb.title = "一键切换「今日开写」或「备选暂存」，即时重排 #01~#N";
+      qb.setAttribute("aria-pressed", String(!isBackup));
+      qb.onclick = () => {
+        if (isBackup) {
+          patchItem(it, { writeQueue: "write" }, { rerenderList: true });
+        } else {
+          patchItem(it, { writeQueue: "backup", dailySeq: null }, { rerenderList: true });
+        }
+      };
+      act.append(qb);
+
       const isMust = Boolean(it.mustWrite || it.grade === "A");
       const mb = el("button", "must-btn", isMust ? "★ 必写" : "☆ 必写");
       mb.type = "button";
@@ -1307,7 +1444,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       const bbox = el("div", "brief-box");
       const bhd = el("div", "brief-hd");
       bhd.append(
-        el("span", null, "✍ 写作说明（点胶囊或微调 · 仅复制给写稿AI/Bot）"),
+        el("span", null, "✍ 写作说明（胶囊按需点加 · 可直接微调 · 仅复制给写稿AI/Bot）"),
         el("small", null, "不进甲方导出")
       );
       bbox.append(bhd);
@@ -1316,7 +1453,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       const activeSet = new Set(bc.pills.filter(p => p.on).map(p => p.text).concat(bc.customQuick));
       const bta = el("textarea", "brief-ta");
       bta.rows = 2;
-      bta.placeholder = "点上方胶囊自动拼入，也可直接打字或语音微调给写稿AI的要求…";
+      bta.placeholder = "上方战术胶囊按需点加，也可直接打字或语音微调给写稿AI的要求…";
       bta.value = bc.activeText || "";
 
       const syncPillsToBrief = (changedText, turnedOn) => {
@@ -1443,6 +1580,54 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     $("#btn-apply-top").textContent = `一键预选 ${unpickedTops.length} 条`;
   }
 
+  function renderLockBar() {
+    const bar = $("#lock-bar");
+    const dockBtn = $("#btn-dock-lock");
+    const pi = currentPoolItems();
+    const qd = computeQueueDisplay(pi);
+    const useCnt = qd.writeCount + qd.backupCount;
+    if (useCnt === 0) {
+      bar.hidden = true;
+      dockBtn.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+    dockBtn.hidden = false;
+    const wl = getDayWriteLock();
+    const lockedInPool = qd.orderedWrites.filter(i => validDailySeq(i) !== null).length;
+    const isLocked = Boolean(wl && wl.lockedAt && (lockedInPool > 0 || !wl.pool || wl.pool === state.pool));
+    const pendingNew = qd.orderedWrites.length - lockedInPool;
+    bar.classList.toggle("locked", isLocked);
+    dockBtn.classList.toggle("locked", isLocked);
+
+    const titleEl = $("#lock-bar-title");
+    const subEl = $("#lock-bar-sub");
+    const lockBtn = $("#btn-lock-write");
+    const renumBtn = $("#btn-renumber-write");
+
+    if (isLocked) {
+      const tStr = String(wl.lockedAt || "").slice(11, 16);
+      const baseCnt = lockedInPool || wl.count || qd.writeCount;
+      titleEl.textContent = `✓ 已锁定今日开写 ${baseCnt} 篇${tStr ? `（${tStr}）` : ""}`;
+      const diffTxt = pendingNew > 0
+        ? `新增 ${pendingNew} 篇待顺延（点锁定追加，已锁编号不漂移）`
+        : (qd.writeCount !== baseCnt ? `当前开写 ${qd.writeCount} 篇（点此更新锁定）` : "补加新题再点锁定将自动顺延新号，已锁编号不漂移");
+      subEl.textContent = `备选暂存 ${qd.backupCount} 篇 · ${diffTxt}`;
+      lockBtn.textContent = (pendingNew > 0 || qd.writeCount !== baseCnt)
+        ? `✓ 已锁定 ${baseCnt} 篇（点此更新→${qd.writeCount}篇）`
+        : `✓ 已锁定 ${qd.writeCount} 篇（点此更新）`;
+      dockBtn.textContent = `✓ 已锁定 ${qd.writeCount}篇`;
+    } else {
+      titleEl.textContent = `今日开写 ${qd.writeCount} 篇` + (qd.backupCount ? ` · 备选暂存 ${qd.backupCount} 篇` : "");
+      subEl.textContent = "在「已采用」里点选「今日开写 / 备选暂存」即时重排 #01~#N，锁定后立即存盘防漂移";
+      lockBtn.textContent = `🔒 锁定今日开写 (${qd.writeCount}篇)`;
+      dockBtn.textContent = `🔒 锁定开写 (${qd.writeCount}篇)`;
+    }
+    lockBtn.disabled = qd.writeCount === 0;
+    dockBtn.disabled = qd.writeCount === 0;
+    renumBtn.disabled = qd.writeCount === 0;
+  }
+
   function renderAutoBar() {
     const bar = $("#auto-bar");
     if (!hasAutoPool() || state.pool !== "auto") { bar.hidden = true; return; }
@@ -1480,20 +1665,23 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
 
   function renderTally() {
     const pi = currentPoolItems();
-    const use = pi.filter(i => i.pick === "use").length;
+    const useItems = pi.filter(i => i.pick === "use");
+    const use = useItems.length;
+    const writeCnt = useItems.filter(i => i.writeQueue !== "backup").length;
+    const backupCnt = use - writeCnt;
     const skip = pi.filter(i => i.pick === "skip").length;
     const rem = pi.length - use - skip;
     const tpReady = pi.filter(i => getCandidates(i).length > 0).length;
     const t = $("#tally"); t.textContent = "";
     t.append(
       `${state.day || ""} · 共 `, el("b", null, String(pi.length)),
-      " · 采 ", el("b", null, String(use)),
+      " · 采 ", el("b", null, backupCnt ? `${use}(写${writeCnt}/备${backupCnt})` : String(use)),
       " · 弃 ", el("b", null, String(skip)),
       " · 剩 ", el("b", null, String(rem)),
       ` · V2标题 ${tpReady}/${pi.length}`
     );
-    const manualUse = state.items.filter(i => itemPool(i) === "manual" && i.pick === "use").length;
-    const dockUse = state.pool === "auto" ? use : manualUse;
+    const manualWrite = state.items.filter(i => itemPool(i) === "manual" && isWriteItem(i)).length;
+    const dockUse = state.pool === "auto" ? writeCnt : (state.pool === "all" ? writeCnt : manualWrite);
     $("#dock-cnt").textContent = String(dockUse);
     $("#dock-rem").textContent = `剩 ${rem}`;
   }
@@ -1502,8 +1690,9 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     const list = $("#list");
     state.savedEls = {};
     const pi = currentPoolItems();
+    const qd = computeQueueDisplay(pi);
     const f = state.filter;
-    const shown = pi.filter(i => {
+    let shown = pi.filter(i => {
       if (f === "all") return true;
       if (f === "pending") return !i.pick;
       if (f === "use") return i.pick === "use";
@@ -1512,6 +1701,17 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       if (f === "reroll") return Boolean(i.rerollReq && i.rerollReq.requestedAt);
       return i.kind === f;
     });
+    if (f === "use") {
+      shown = shown.slice().sort((a, b) => {
+        const qa = qd.map[a.id], qb = qd.map[b.id];
+        const ba = (qa && qa.isBackup) ? 1 : 0;
+        const bb = (qb && qb.isBackup) ? 1 : 0;
+        if (ba !== bb) return ba - bb;
+        const sa = qa ? qa.seq : 99999;
+        const sb = qb ? qb.seq : 99999;
+        return sa - sb || (a.order || 0) - (b.order || 0);
+      });
+    }
     list.textContent = "";
     if (!shown.length) {
       const e = el("div", "empty");
@@ -1520,11 +1720,11 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       list.append(e);
       return;
     }
-    shown.forEach(it => list.append(buildCard(it)));
+    shown.forEach(it => list.append(buildCard(it, qd.map)));
   }
 
   function renderAll() {
-    renderPools(); renderTopPickBar(); renderAutoBar(); renderFilters(); renderTally(); renderList();
+    renderPools(); renderTopPickBar(); renderLockBar(); renderAutoBar(); renderFilters(); renderTally(); renderList();
   }
 
   async function selectDay(id, force = false) {
@@ -1578,22 +1778,33 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   }
 
   // === 甲方纯净导出逻辑（含零依赖纯前端 .docx ZIP 生成器！） ===
-  function getExportPicked(pool) {
+  function getExportPicked(pool, includeBackup = false) {
     return state.items
-      .filter(it => it.pick === "use" && (pool === "all" || itemPool(it) === pool))
+      .filter(it =>
+        it.pick === "use" &&
+        (pool === "all" || itemPool(it) === pool) &&
+        (includeBackup || it.writeQueue !== "backup")
+      )
       .sort((a, b) => {
-        const oa = typeof a.exportOrder === "number" ? a.exportOrder : (100000 + (a.order || 0));
-        const ob = typeof b.exportOrder === "number" ? b.exportOrder : (100000 + (b.order || 0));
-        return oa - ob || (a.order || 0) - (b.order || 0);
+        const ba = isBackupItem(a) ? 1 : 0;
+        const bb = isBackupItem(b) ? 1 : 0;
+        if (ba !== bb) return ba - bb;
+        const da = validDailySeq(a);
+        const db = validDailySeq(b);
+        if (da !== null && db !== null && da !== db) return da - db;
+        if (da !== null && db === null) return -1;
+        if (da === null && db !== null) return 1;
+        return fallbackSeqCmp(a, b);
       });
   }
 
   function buildExportLines() {
     const pool = document.querySelector('input[name="exp-pool"]:checked')?.value || "manual";
+    const incBackup = Boolean($("#opt-inc-backup") && $("#opt-inc-backup").checked);
     const splitMulti = $("#opt-split-multi").checked;
     const blankLine = $("#opt-blank-line").checked;
     const incNotes = $("#opt-inc-notes").checked;
-    const picked = getExportPicked(pool);
+    const picked = getExportPicked(pool, incBackup);
 
     const lines = [];
     let num = 0, redirCnt = 0, noUrlCnt = 0, fallbackCnt = 0;
@@ -1628,36 +1839,60 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   }
 
   function persistExportOrder(picked) {
+    const dm = getDirty(state.day);
+    const hasLockedSeq = picked.some(it => isWriteItem(it) && validDailySeq(it) !== null);
+    let seq = 0;
     picked.forEach((it, idx) => {
       const nextOrd = idx + 1;
+      const patch = {};
       if (it.exportOrder !== nextOrd) {
         it.exportOrder = nextOrd;
-        const dm = getDirty(state.day);
-        dm[it.id] = Object.assign({}, dm[it.id] || {}, { exportOrder: nextOrd });
+        patch.exportOrder = nextOrd;
+      }
+      if (hasLockedSeq && isWriteItem(it)) {
+        seq++;
+        if (it.dailySeq !== seq) {
+          it.dailySeq = seq;
+          patch.dailySeq = seq;
+        }
+      }
+      if (Object.keys(patch).length) {
+        dm[it.id] = Object.assign({}, dm[it.id] || {}, patch);
       }
     });
+    const wl = getDayWriteLock();
+    if (hasLockedSeq && wl) {
+      const writeIds = picked.filter(isWriteItem).map(it => it.id);
+      const nextLock = { ...wl, ids: writeIds, count: writeIds.length };
+      state.dayDocs[state.day].writeLock = nextLock;
+      setDirtyMetaKey(state.day, "writeLock", nextLock);
+    }
     saveDirty(state.day);
+    renderList();
+    renderLockBar();
     scheduleFlush(state.day);
   }
 
   function renderExportModal() {
     const { picked, lines, num, redirCnt, noUrlCnt, fallbackCnt } = buildExportLines();
+    const incBackup = Boolean($("#opt-inc-backup") && $("#opt-inc-backup").checked);
     const hh = $("#exp-health");
     if (!picked.length) {
       hh.className = "exp-health warn";
-      hh.textContent = "当前池子还没有点「采用」的条目。";
+      hh.textContent = incBackup ? "当前池子还没有点「采用」的条目。" : "当前池子还没有「今日开写」条目（可勾选「包含备选暂存」查看）。";
     } else if (redirCnt || noUrlCnt) {
       hh.className = "exp-health warn";
       hh.textContent = `共 ${num} 条 ｜ ⚠ ${redirCnt} 条仍为跳转链、${noUrlCnt} 条缺链接（建议先修复后再交甲方）`;
     } else {
       hh.className = "exp-health ok";
-      hh.textContent = `✓ 共 ${num} 条，全部为可直接打开的原站直链 · 零 AI 写作说明` + (fallbackCnt ? `（${fallbackCnt} 条暂用默认标题）` : "");
+      hh.textContent = `✓ 共 ${num} 条（${incBackup ? "含备选暂存" : "仅今日开写"}），全部为原站直链 · 零 AI 写作说明` + (fallbackCnt ? `（${fallbackCnt} 条暂用默认标题）` : "");
     }
 
     const ol = $("#order-list"); ol.textContent = "";
     picked.forEach((it, idx) => {
       const row = el("div", "order-row");
-      row.append(el("span", "order-num", `${idx + 1}、`));
+      const isBk = isBackupItem(it);
+      row.append(el("span", "order-num" + (isBk ? " backup" : ""), isBk ? `备${idx + 1}、` : `${idx + 1}、`));
       const info = el("div", "order-info");
       const ts = resolveFinalTitles(it);
       info.append(el("div", "ot", ts[0] + (ts.length > 1 ? ` (+${ts.length - 1}条)` : "")));
@@ -1742,16 +1977,126 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   }
 
   // 事件绑定
+  function lockTodayWrite() {
+    const day = state.day;
+    if (!day || !state.dayDocs[day]) return;
+    const pi = currentPoolItems();
+    const writeItems = pi.filter(isWriteItem);
+    if (!writeItems.length) { toast("当前没有「今日开写」条目"); return; }
+
+    const dm = getDirty(day);
+    const now = new Date().toISOString();
+    const prevLock = getDayWriteLock(day);
+    let addedCount = 0;
+
+    if (prevLock) {
+      // 防漂移追加语义：保留已锁条目的原 dailySeq，新补条目顺延追加
+      let maxSeq = 0;
+      const locked = [];
+      const added = [];
+      writeItems.forEach(it => {
+        const ds = validDailySeq(it);
+        if (ds !== null) {
+          if (ds > maxSeq) maxSeq = ds;
+          locked.push(it);
+        } else {
+          added.push(it);
+        }
+      });
+      added.sort(fallbackSeqCmp);
+      added.forEach(it => {
+        maxSeq++;
+        it.dailySeq = maxSeq;
+        it.writeQueue = "write";
+        dm[it.id] = Object.assign({}, dm[it.id] || {}, { writeQueue: "write", dailySeq: maxSeq });
+        addedCount++;
+      });
+      locked.forEach(it => {
+        if (it.writeQueue !== "write") {
+          it.writeQueue = "write";
+          dm[it.id] = Object.assign({}, dm[it.id] || {}, { writeQueue: "write" });
+        }
+      });
+    } else {
+      // 首次锁定：按当前展示顺序分配 dailySeq = 1..N
+      const sorted = writeItems.slice().sort(fallbackSeqCmp);
+      sorted.forEach((it, idx) => {
+        const seq = idx + 1;
+        it.dailySeq = seq;
+        it.writeQueue = "write";
+        dm[it.id] = Object.assign({}, dm[it.id] || {}, { writeQueue: "write", dailySeq: seq });
+      });
+    }
+
+    // 清理当前范围内非「今日开写」条目的残留 dailySeq
+    pi.forEach(it => {
+      if (!isWriteItem(it) && validDailySeq(it) !== null) {
+        delete it.dailySeq;
+        dm[it.id] = Object.assign({}, dm[it.id] || {}, { dailySeq: null });
+      }
+    });
+
+    const finalOrdered = writeItems.slice().sort((a, b) => (validDailySeq(a) || 99999) - (validDailySeq(b) || 99999) || fallbackSeqCmp(a, b));
+    const lockPool = hasAutoPool() ? state.pool : "manual";
+    const newLock = {
+      lockedAt: now,
+      pool: lockPool,
+      count: finalOrdered.length,
+      ids: finalOrdered.map(it => it.id),
+    };
+    state.dayDocs[day].writeLock = newLock;
+    saveDirty(day);
+    setDirtyMetaKey(day, "writeLock", newLock);
+
+    renderAll();
+    flushDay(day);
+    toast(prevLock
+      ? (addedCount ? `已更新锁定：共 ${finalOrdered.length} 篇（顺延新增 +${addedCount} 篇，原序号未漂移）` : `已更新锁定：共 ${finalOrdered.length} 篇`)
+      : `已锁定今日开写 ${finalOrdered.length} 篇（#01 ~ #${String(finalOrdered.length).padStart(2, "0")}）`);
+  }
+
+  function renumberTodayWrite() {
+    const day = state.day;
+    if (!day || !state.dayDocs[day]) return;
+    const pi = currentPoolItems();
+    const writeItems = pi.filter(isWriteItem);
+    if (!writeItems.length) { toast("当前没有「今日开写」条目"); return; }
+    if (!confirm(`确认清空旧锁定编号，将当前 ${writeItems.length} 篇「今日开写」重新连续编号为 #01 ~ #${String(writeItems.length).padStart(2, "0")} 吗？`)) {
+      return;
+    }
+    const dm = getDirty(day);
+    pi.forEach(it => {
+      const patch = {};
+      if (validDailySeq(it) !== null) { delete it.dailySeq; patch.dailySeq = null; }
+      if (typeof it.exportOrder === "number") { delete it.exportOrder; patch.exportOrder = null; }
+      if (Object.keys(patch).length) {
+        dm[it.id] = Object.assign({}, dm[it.id] || {}, patch);
+      }
+    });
+    delete state.dayDocs[day].writeLock;
+    saveDirty(day);
+    setDirtyMetaKey(day, "writeLock", null);
+    renderAll();
+    flushDay(day);
+    toast(`已清空旧锁定号并重排为 #01~#${String(writeItems.length).padStart(2, "0")}，可随时重新锁定`);
+  }
+
+  $("#btn-lock-write").onclick = lockTodayWrite;
+  $("#btn-dock-lock").onclick = lockTodayWrite;
+  $("#btn-renumber-write").onclick = renumberTodayWrite;
+
   $("#btn-open-export").onclick = () => {
-    const targetPool = state.pool === "auto" ? "auto" : "manual";
+    const targetPool = state.pool === "auto" ? "auto" : (state.pool === "all" ? "all" : "manual");
     const rad = document.querySelector(`input[name="exp-pool"][value="${targetPool}"]`);
     if (rad) rad.checked = true;
+    const incBk = $("#opt-inc-backup");
+    if (incBk) incBk.checked = false;
     renderExportModal();
     $("#export-modal").hidden = false;
   };
   $("#btn-close-export").onclick = () => { $("#export-modal").hidden = true; };
   $("#export-modal").onclick = e => { if (e.target.id === "export-modal") $("#export-modal").hidden = true; };
-  document.querySelectorAll('input[name="exp-pool"], #opt-split-multi, #opt-blank-line, #opt-inc-notes').forEach(inp => {
+  document.querySelectorAll('input[name="exp-pool"], #opt-inc-backup, #opt-split-multi, #opt-blank-line, #opt-inc-notes').forEach(inp => {
     inp.onchange = renderExportModal;
   });
 
@@ -1786,7 +2131,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     state.items.forEach(it => {
       if (itemPool(it) === "manual" && !it.pick && it.titlePack && it.titlePack.topPick) {
         const cands = getCandidates(it);
-        const patch = { pick: "use", pickedAt: now, synced: false };
+        const patch = { pick: "use", writeQueue: "write", pickedAt: now, synced: false };
         if (cands.length) { patch.selectedTitles = [cands[0].text]; patch.selectedSource = "auto_pick_1"; patch.titleSynced = false; }
         const bc = getBriefConfig(it);
         if (typeof it.writingBrief !== "string" && bc.defText) patch.writingBrief = bc.defText;
@@ -1809,7 +2154,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     });
     saveDirty(day);
     const meta = Object.assign({}, state.dayDocs[day].autoPool || {}, { count: autoItems.length, readyToDispatch: true, confirmedAt: now });
-    state.dayDocs[day].autoPool = meta; state.dirtyMeta[day] = meta; saveDirtyMeta(day);
+    state.dayDocs[day].autoPool = meta; setDirtyMetaKey(day, "autoPool", meta);
     renderAutoBar(); renderList(); flushDay(day); toast("已确认提交给 Bot");
   };
 
@@ -1828,7 +2173,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       kind: "临时加题", dir: "手工补录", side: "",
       title: title || `临时链接 · ${shortHost(url)}`, alt: "", first: day, place: "", speaker: "", story: "",
       sources: [{ name: shortHost(url), url }], primaryUrl: url,
-      zh: -1, level: "摘", note: "", pick: "use", pickedAt: now, synced: false, titleSynced: false,
+      zh: -1, level: "摘", note: "", pick: "use", writeQueue: "write", pickedAt: now, synced: false, titleSynced: false,
       ...(title ? { selectedTitles: [title], selectedSource: "manual" } : { rerollReq: { directions: ["新补录"], requestedAt: now } }),
     };
     state.items.push(newItem);
