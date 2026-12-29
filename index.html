@@ -119,6 +119,10 @@ article.card.auto-item .seq-badge.write { background: var(--auto); color: #fff; 
 .tag.ok { background: var(--ok-soft); color: var(--ok); }
 .tag.custom { background: var(--lego-soft); color: var(--lego); }
 .tag.must { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.tag.t0 { background: #fff0e6; color: #c2410c; border: 1px solid #fdba74; font-weight: 700; }
+.tag.today { background: #fef9c3; color: #a16207; border: 1px solid #fde047; font-weight: 700; }
+.tag.twexp { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; font-weight: 700; }
+.tag.evergreen { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; font-weight: 700; }
 .zh { font-family: var(--mono); font-size: 11.5px; padding: 1px 7px; border-radius: 4px; }
 .zh.orphan { background: var(--ok-soft); color: var(--ok); }
 .zh.angle { background: var(--warn-soft); color: var(--warn); }
@@ -1004,6 +1008,27 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     if (it.custom) slug.append(el("span", "tag custom", "临时链接"));
     if (it.mustWrite || it.grade === "A") slug.append(el("span", "tag must", "★必写"));
     else if (it.grade) slug.append(el("span", "tag", `旧评:${it.grade}`));
+    if (it.priorityTier === "T0") {
+      const t0 = el("span", "tag t0", "🔥 T0硬菜");
+      t0.title = "高价值T0硬菜（只读标签）：建议优先分发高权重号（账号4/1/2），避免错配给低爆款率号3";
+      slug.append(t0);
+    }
+    if (it.publishToday === true) {
+      const td = el("span", "tag today", "⚡ 当日必发");
+      td.title = "突发实兵/重大裁决政斗节点（只读标签）：当日发27.0% vs 次日16.3% vs ≥2天0%";
+      slug.append(td);
+    }
+    if (it.slotTag === "pure_tw_internal" || it.selfAccountOnly === true) {
+      const tw = el("span", "tag twexp", "🏝 岛内撕逼·仅自营");
+      tw.title = "额外试验加配（不挤占手动50条）· 纯岛内内部不扯两岸 · 仅限自营试验参考，不默认塞进甲方池";
+      slug.append(tw);
+    }
+    if (it.slotTag === "new_year_evergreen" || it.lowTimeSensitivity === true) {
+      const win = (it.publishWindow || "").trim();
+      const eg = el("span", "tag evergreen", win ? `📅 元旦定时·${win}` : "📅 元旦定时·低时效");
+      eg.title = "低时效长尾题材：适合定时在 2027-01-01 ~ 01-03 元旦假期发布";
+      slug.append(eg);
+    }
     if (tp.topPick) slug.append(el("span", "tag top", "⭐AI荐"));
     if (tp.canSplit) slug.append(el("span", "tag split", "🐟可拆2篇"));
     if (tp.seriesTag) slug.append(el("span", "tag series", `🔗${tp.seriesTag}`));
@@ -1649,6 +1674,10 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     const kinds = new Set(poolItems.map(i => i.kind).filter(Boolean));
     const opts = [{ key: "all", label: "全部" }, { key: "pending", label: "待批" }, { key: "use", label: "已采用" }];
     if (poolItems.some(i => i.mustWrite || i.grade === "A")) opts.push({ key: "must", label: "★必写" });
+    if (poolItems.some(i => i.priorityTier === "T0")) opts.push({ key: "t0", label: "🔥T0" });
+    if (poolItems.some(i => i.publishToday === true)) opts.push({ key: "today", label: "⚡当日" });
+    if (poolItems.some(i => i.slotTag === "pure_tw_internal" || i.selfAccountOnly === true)) opts.push({ key: "twexp", label: "🏝岛内试验" });
+    if (poolItems.some(i => i.slotTag === "new_year_evergreen" || i.lowTimeSensitivity === true)) opts.push({ key: "evergreen", label: "📅元旦定时" });
     if (poolItems.some(i => i.titlePack && i.titlePack.topPick)) opts.push({ key: "top", label: "⭐AI荐" });
     if (poolItems.some(i => i.rerollReq && i.rerollReq.requestedAt)) opts.push({ key: "reroll", label: "↻待重算" });
     KIND_ORDER.filter(k => kinds.has(k)).forEach(k => opts.push({ key: k, label: k }));
@@ -1697,6 +1726,10 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       if (f === "pending") return !i.pick;
       if (f === "use") return i.pick === "use";
       if (f === "must") return Boolean(i.mustWrite || i.grade === "A");
+      if (f === "t0") return i.priorityTier === "T0";
+      if (f === "today") return i.publishToday === true;
+      if (f === "twexp") return i.slotTag === "pure_tw_internal" || i.selfAccountOnly === true;
+      if (f === "evergreen") return i.slotTag === "new_year_evergreen" || i.lowTimeSensitivity === true;
       if (f === "top") return Boolean(i.titlePack && i.titlePack.topPick);
       if (f === "reroll") return Boolean(i.rerollReq && i.rerollReq.requestedAt);
       return i.kind === f;
