@@ -18,6 +18,9 @@
   --pencil-soft: #f6dcd6;
   --auto: #1d5c96;
   --auto-soft: #dceaf7;
+  --self: #0f766e;
+  --self-soft: #dcf5f1;
+  --self-ink: #ffffff;
   --ok: #266b43;
   --ok-soft: #dcefe3;
   --warn: #8f6005;
@@ -34,6 +37,7 @@
   :root:not([data-theme="light"]) {
     --paper: #11151a; --sheet: #192028; --ink: #e8ebef; --muted: #9aa5b1; --rule: #2b3540;
     --pencil: #ff6b57; --pencil-soft: #3a211d; --auto: #6cb4f5; --auto-soft: #1b2e40;
+    --self: #5eead4; --self-soft: #163332; --self-ink: #0c1f1e;
     --ok: #6fcf97; --ok-soft: #1c3226; --warn: #e6b84f; --warn-soft: #362c14;
     --bad: #ff8a7a; --bad-soft: #3a201c; --lego: #b9a4f7; --lego-soft: #292042;
     color-scheme: dark;
@@ -66,13 +70,15 @@ nav.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .chip.date { font-family: var(--mono); font-size: 12px; }
 .chip.date .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); margin-left: 4px; vertical-align: middle; }
-.pool-tab { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 13px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.pool-tab { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
 .pool-tab[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .pool-tab.auto[aria-pressed="true"] { background: var(--auto); border-color: var(--auto); color: #fff; }
+.pool-tab.self[aria-pressed="true"] { background: var(--self); border-color: var(--self); color: var(--self-ink); }
 .pool-tab .cnt { font-family: var(--mono); font-size: 12px; opacity: 0.8; margin-left: 4px; font-weight: 400; }
 
 .banner { margin-top: 8px; border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
 .banner.auto-bar { background: var(--auto-soft); border: 1px solid var(--auto); }
+.banner.self-bar { background: var(--self-soft); border: 1px solid var(--self); }
 .banner.top-bar { background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--rule)); }
 .banner small { color: var(--muted); display: block; font-size: 12px; }
 .banner button { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 6px; cursor: pointer; border: 1px solid currentColor; background: var(--sheet); color: var(--ink); }
@@ -100,6 +106,7 @@ main { display: grid; gap: 12px; margin-top: 12px; }
 article.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 11px; padding: 14px 14px 12px; display: grid; gap: 8px; min-width: 0; }
 article.card.use { border-color: var(--pencil); box-shadow: inset 4px 0 0 var(--pencil); }
 article.card.auto-item.use { border-color: var(--auto); box-shadow: inset 4px 0 0 var(--auto); }
+article.card.self-item.use { border-color: var(--self); box-shadow: inset 4px 0 0 var(--self); }
 article.card.use.backup { border-style: dashed; border-color: var(--warn); box-shadow: inset 4px 0 0 var(--warn); opacity: 0.86; }
 article.card.skip { opacity: 0.56; padding-block: 10px; gap: 6px; }
 
@@ -108,6 +115,7 @@ article.card.skip { opacity: 0.56; padding-block: 10px; gap: 6px; }
 .seq-badge { font-family: var(--mono); font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 5px; letter-spacing: 0.02em; }
 .seq-badge.write { background: var(--pencil); color: #fff; }
 article.card.auto-item .seq-badge.write { background: var(--auto); color: #fff; }
+article.card.self-item .seq-badge.write { background: var(--self); color: var(--self-ink); }
 .seq-badge.backup { background: var(--warn-soft); color: var(--warn); border: 1px dashed var(--warn); }
 .orig-no { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400; opacity: 0.82; }
 .tag { font-size: 11.5px; padding: 1px 7px; border-radius: 4px; background: var(--paper); color: var(--muted); }
@@ -122,7 +130,16 @@ article.card.auto-item .seq-badge.write { background: var(--auto); color: #fff; 
 .tag.t0 { background: #fff0e6; color: #c2410c; border: 1px solid #fdba74; font-weight: 700; }
 .tag.today { background: #fef9c3; color: #a16207; border: 1px solid #fde047; font-weight: 700; }
 .tag.twexp { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; font-weight: 700; }
+.tag.phexp { background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; font-weight: 700; }
+.tag.selfpool { background: var(--self-soft); color: var(--self); border: 1px solid color-mix(in srgb, var(--self) 45%, var(--rule)); font-weight: 700; }
 .tag.evergreen { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; font-weight: 700; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tag.twexp { background: #142c3c; color: #7dd3fc; border-color: #0369a1; }
+  :root:not([data-theme="light"]) .tag.phexp { background: #261d40; color: #c4b5fd; border-color: #6d28d9; }
+  :root:not([data-theme="light"]) .tag.t0 { background: #3b2012; color: #fdba74; border-color: #9a3412; }
+  :root:not([data-theme="light"]) .tag.today { background: #352b0d; color: #fde047; border-color: #854d0e; }
+  :root:not([data-theme="light"]) .tag.evergreen { background: #123128; color: #6ee7b7; border-color: #047857; }
+}
 .zh { font-family: var(--mono); font-size: 11.5px; padding: 1px 7px; border-radius: 4px; }
 .zh.orphan { background: var(--ok-soft); color: var(--ok); }
 .zh.angle { background: var(--warn-soft); color: var(--warn); }
@@ -150,6 +167,7 @@ details.story p { margin: 5px 0 0; font-size: 13.5px; white-space: pre-wrap; col
 .act-btn { font: inherit; font-size: 14px; font-weight: 600; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; min-height: 36px; }
 .act-btn.use[aria-pressed="true"] { background: var(--pencil); border-color: var(--pencil); color: #fff; }
 article.card.auto-item .act-btn.use[aria-pressed="true"] { background: var(--auto); border-color: var(--auto); color: #fff; }
+article.card.self-item .act-btn.use[aria-pressed="true"] { background: var(--self); border-color: var(--self); color: var(--self-ink); }
 .act-btn.skip[aria-pressed="true"] { background: var(--muted); border-color: var(--muted); color: var(--sheet); }
 .must-btn { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted); cursor: pointer; min-height: 36px; }
 .must-btn[aria-pressed="true"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
@@ -188,6 +206,7 @@ article.card.auto-item .act-btn.use[aria-pressed="true"] { background: var(--aut
 .cand-btn { width: 100%; text-align: left; font: inherit; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 8px; padding: 9px 11px; cursor: pointer; display: grid; gap: 4px; color: var(--ink); }
 .cand-btn.picked { background: color-mix(in srgb, var(--pencil-soft) 55%, var(--sheet)); border-color: var(--pencil); }
 article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--auto-soft) 60%, var(--sheet)); border-color: var(--auto); }
+article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--self-soft) 60%, var(--sheet)); border-color: var(--self); }
 .cand-text { font-family: var(--serif); font-size: 16px; line-height: 1.42; font-weight: 600; }
 .cand-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--muted); font-family: var(--mono); }
 .cand-meta .star { color: var(--pencil); font-weight: 600; font-family: var(--sans); }
@@ -277,6 +296,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   header.top, nav.controls { position: static; }
   .wrap { padding-inline: max(10px, env(safe-area-inset-left, 0px)); padding-block: 8px 92px; }
   .brand h1 { font-size: 20px; }
+  .pool-tab { font-size: 12.5px; padding: 5px 10px; }
   article.card { padding: 12px 11px 11px; }
   .cand-text { font-size: 15.5px; }
   .selected-line { font-size: 15.5px; }
@@ -328,6 +348,10 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     <button id="btn-confirm-auto" type="button">确认已选，交给 Bot</button>
   </div>
 
+  <div class="banner self-bar" id="self-bar" hidden>
+    <div id="self-bar-info"></div>
+  </div>
+
   <section class="setup" id="setup" hidden>
     <h2>连接私有选题库</h2>
     <p>纯静态网页壳，数据与批注存于你的 GitHub 私有仓库。Token 仅保存在当前浏览器本地。</p>
@@ -371,8 +395,9 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       <div class="exp-health ok" id="exp-health">检查中…</div>
       <div class="exp-opts">
         <label><input type="radio" name="exp-pool" value="manual" checked> 仅手动池</label>
-        <label><input type="radio" name="exp-pool" value="all"> 全部已选</label>
         <label><input type="radio" name="exp-pool" value="auto"> 仅自动池</label>
+        <label><input type="radio" name="exp-pool" value="self"> 仅自用池</label>
+        <label><input type="radio" name="exp-pool" value="all"> 全部已选</label>
         <label><input type="checkbox" id="opt-inc-backup"> 包含备选暂存</label>
         <label><input type="checkbox" id="opt-split-multi"> 同条2标题拆成两号</label>
         <label><input type="checkbox" id="opt-blank-line"> 条间加空行</label>
@@ -430,7 +455,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   const DIRTY_NEW_PREFIX = "onestop_new_";
   const DIRTY_META_PREFIX = "onestop_meta_";
   const LS_RECENT_SKIP = "onestop_recent_skip_reasons";
-  const KIND_ORDER = ["孤儿时政", "涉日硬菜", "热点冷门角度", "战场离奇事", "俄乌本土战况", "日本稀土", "国际热点", "临时加题"];
+  const KIND_ORDER = ["孤儿时政", "涉日硬菜", "热点冷门角度", "战场离奇事", "俄乌本土战况", "日本稀土", "国际热点", "岛内撕逼", "菲律宾", "岛内撕逼·试验加配", "临时加题"];
   const SKIP_REASONS = ["缺涉华/无大局", "嘴炮/参数太干", "撞题/旧闻", "额度满挤出", "敏感"];
   const LEGACY_SKIP_REASONS = ["太水", "老调", "撞题"];
   const REROLL_DIRS = ["更藏一点", "狠蹭中国", "冒号原话", "冷峻白描", "更短更狠"];
@@ -632,7 +657,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : ""));
     }
   }
-  if (initialPool && !["manual", "auto", "all"].includes(initialPool)) initialPool = null;
+  if (initialPool && !["manual", "auto", "self", "all"].includes(initialPool)) initialPool = null;
 
   const isLocalApi = location.protocol.startsWith("http") &&
     (location.hostname === "127.0.0.1" || location.hostname === "localhost") && !qp.has("gh");
@@ -652,10 +677,28 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     filter: "all",
   };
 
-  function itemPool(it) { return (it && String(it.pool || "").toLowerCase() === "auto") ? "auto" : "manual"; }
+  function itemPool(it) {
+    const p = String((it && it.pool) || "manual").trim().toLowerCase();
+    if (p === "auto") return "auto";
+    if (p === "self") return "self";
+    return "manual";
+  }
   function hasAutoPool() { return state.items.some(i => itemPool(i) === "auto"); }
+  function hasSelfPool() { return state.items.some(i => itemPool(i) === "self"); }
+  function hasMultiPool() { return state.items.length > 0; }
+  function isSelfTwItem(it) {
+    if (!it) return false;
+    return it.slotTag === "pure_tw_internal" || String(it.kind || "").includes("岛内") || String(it.dir || "").includes("岛内");
+  }
+  function isSelfPhItem(it) {
+    if (!it || isSelfTwItem(it)) return false;
+    if (it.slotTag === "self_ph") return true;
+    if (itemPool(it) !== "self") return false;
+    const blob = `${it.kind || ""} ${it.dir || ""} ${it.title || ""}`;
+    return /菲|马科斯|杜特尔特|老杜|莎拉|马尼拉|南海|黄岩岛|仁爱礁|仙宾礁/i.test(blob);
+  }
   function currentPoolItems() {
-    if (!hasAutoPool() || state.pool === "all") return state.items;
+    if (state.pool === "all") return state.items;
     return state.items.filter(i => itemPool(i) === state.pool);
   }
   function isBackupItem(it) { return Boolean(it && it.pick === "use" && it.writeQueue === "backup"); }
@@ -853,8 +896,9 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       }
     }
     doc.count = items.length;
-    doc.manualCount = items.filter(i => itemPool(i) !== "auto").length;
-    doc.autoCount = doc.count - doc.manualCount;
+    doc.manualCount = items.filter(i => itemPool(i) === "manual").length;
+    doc.autoCount = items.filter(i => itemPool(i) === "auto").length;
+    doc.selfCount = items.filter(i => itemPool(i) === "self").length;
     return touched;
   }
 
@@ -990,12 +1034,12 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     const qInfo = (it.pick === "use" && qMap) ? qMap[it.id] : null;
     const isBackup = isBackupItem(it);
 
-    const a = el("article", "card" + (p === "auto" ? " auto-item" : "") + (it.pick === "use" ? (" use" + (isBackup ? " backup" : "")) : it.pick === "skip" ? " skip" : ""));
+    const a = el("article", "card" + (p === "auto" ? " auto-item" : p === "self" ? " self-item" : "") + (it.pick === "use" ? (" use" + (isBackup ? " backup" : "")) : it.pick === "skip" ? " skip" : ""));
     a.dataset.id = it.id;
 
     // 1. 顶部徽章行
     const slug = el("div", "slug");
-    const noLabel = it.custom ? "#加" : (p === "auto" && it.poolOrder ? `#A${String(it.poolOrder).padStart(2, "0")}` : "#" + String(it.order || "").padStart(2, "0"));
+    const noLabel = it.custom ? "#加" : (p === "auto" && it.poolOrder ? `#A${String(it.poolOrder).padStart(2, "0")}` : (p === "self" && it.poolOrder ? `#S${String(it.poolOrder).padStart(2, "0")}` : "#" + String(it.order || "").padStart(2, "0")));
     if (it.pick === "use" && qInfo) {
       const seqNum = String(qInfo.seq).padStart(2, "0");
       slug.append(
@@ -1018,10 +1062,18 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       td.title = "突发实兵/重大裁决政斗节点（只读标签）：当日发27.0% vs 次日16.3% vs ≥2天0%";
       slug.append(td);
     }
-    if (it.slotTag === "pure_tw_internal" || it.selfAccountOnly === true) {
+    if (isSelfTwItem(it)) {
       const tw = el("span", "tag twexp", "🏝 岛内撕逼·仅自营");
-      tw.title = "额外试验加配（不挤占手动50条）· 纯岛内内部不扯两岸 · 仅限自营试验参考，不默认塞进甲方池";
+      tw.title = "自用池纯岛内内部撕逼（不扯两岸）· 仅限自营号使用，配图严禁赖清德与孙中山/投票箱/议会背景";
       slug.append(tw);
+    } else if (isSelfPhItem(it)) {
+      const ph = el("span", "tag phexp", "🇵🇭 菲律宾·自用");
+      ph.title = "自用池菲律宾专项（菲撕逼与涉华均可）· 仅限自营号使用，不挤占甲方池";
+      slug.append(ph);
+    } else if (p === "self" || it.selfAccountOnly === true) {
+      const sf = el("span", "tag selfpool", "🏷 自用池");
+      sf.title = "自用池（供自营号使用，不挤占甲方池）";
+      slug.append(sf);
     }
     if (it.slotTag === "new_year_evergreen" || it.lowTimeSensitivity === true) {
       const win = (it.publishWindow || "").trim();
@@ -1035,8 +1087,9 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     if (it.kind && !it.custom) slug.append(el("span", "tag", it.kind));
     if (it.dir) slug.append(el("span", "tag", it.dir));
     if (it.zh != null && it.zh >= 0) {
-      const zc = p === "auto" ? (it.zh <= 2 ? "orphan" : "hot") : (it.zh <= 2 ? "orphan" : it.zh <= 10 ? "angle" : "stale");
-      const zt = p === "auto" ? `中文${it.zh}篇` : (it.zh <= 2 ? `孤儿·${it.zh}篇` : it.zh <= 10 ? `换角度·${it.zh}篇` : `写烂·${it.zh}篇`);
+      const isRelaxed = p === "auto" || p === "self";
+      const zc = isRelaxed ? (it.zh <= 2 ? "orphan" : "hot") : (it.zh <= 2 ? "orphan" : it.zh <= 10 ? "angle" : "stale");
+      const zt = isRelaxed ? `中文${it.zh}篇` : (it.zh <= 2 ? `孤儿·${it.zh}篇` : it.zh <= 10 ? `换角度·${it.zh}篇` : `写烂·${it.zh}篇`);
       slug.append(el("span", "zh " + zc, zt));
     }
     if (buInfo.isRedir || it.linkWarning === "redirect_only") slug.append(el("span", "tag warn", "⚠仅跳转链"));
@@ -1577,13 +1630,15 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
 
   function renderPools() {
     const box = $("#pools");
-    if (!hasAutoPool()) { box.hidden = true; return; }
+    if (!hasMultiPool()) { box.hidden = true; return; }
     const mCnt = state.items.filter(i => itemPool(i) === "manual").length;
-    const aCnt = state.items.length - mCnt;
+    const aCnt = state.items.filter(i => itemPool(i) === "auto").length;
+    const sCnt = state.items.filter(i => itemPool(i) === "self").length;
     box.hidden = false; box.textContent = "";
     [
-      { key: "manual", label: "手动选题池", cnt: mCnt, cls: "" },
-      { key: "auto", label: "自动选题池", cnt: aCnt, cls: "auto" },
+      { key: "manual", label: "手动", cnt: mCnt, cls: "" },
+      { key: "auto", label: "自动", cnt: aCnt, cls: "auto" },
+      { key: "self", label: "自用", cnt: sCnt, cls: "self" },
       { key: "all", label: "全部", cnt: state.items.length, cls: "" },
     ].forEach(t => {
       const b = el("button", "pool-tab" + (t.cls ? " " + t.cls : ""));
@@ -1668,6 +1723,20 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     btn.textContent = `确认交给 Bot (${readyOrWait.length})`;
   }
 
+  function renderSelfBar() {
+    const bar = $("#self-bar");
+    if (state.pool !== "self") { bar.hidden = true; return; }
+    const selfItems = state.items.filter(i => itemPool(i) === "self");
+    if (!selfItems.length) { bar.hidden = true; return; }
+    bar.hidden = false;
+    const twCnt = selfItems.filter(isSelfTwItem).length;
+    const phCnt = selfItems.filter(isSelfPhItem).length;
+    const useCnt = selfItems.filter(i => i.pick === "use").length;
+    const info = $("#self-bar-info"); info.textContent = "";
+    info.append(`自用池 · 共 ${selfItems.length} 条（🏝 岛内撕逼 ${twCnt} ｜ 🇵🇭 菲律宾 ${phCnt}）· 已采用 ${useCnt} 条`);
+    info.append(el("small", null, "仅自营号使用，不挤占甲方手动池；纯岛内严禁扯两岸且须守纯人物配图红线"));
+  }
+
   function renderFilters() {
     const box = $("#filters");
     const poolItems = currentPoolItems();
@@ -1676,7 +1745,8 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     if (poolItems.some(i => i.mustWrite || i.grade === "A")) opts.push({ key: "must", label: "★必写" });
     if (poolItems.some(i => i.priorityTier === "T0")) opts.push({ key: "t0", label: "🔥T0" });
     if (poolItems.some(i => i.publishToday === true)) opts.push({ key: "today", label: "⚡当日" });
-    if (poolItems.some(i => i.slotTag === "pure_tw_internal" || i.selfAccountOnly === true)) opts.push({ key: "twexp", label: "🏝岛内试验" });
+    if (poolItems.some(isSelfTwItem)) opts.push({ key: "twexp", label: "🏝岛内撕逼" });
+    if (poolItems.some(isSelfPhItem)) opts.push({ key: "phexp", label: "🇵🇭菲律宾" });
     if (poolItems.some(i => i.slotTag === "new_year_evergreen" || i.lowTimeSensitivity === true)) opts.push({ key: "evergreen", label: "📅元旦定时" });
     if (poolItems.some(i => i.titlePack && i.titlePack.topPick)) opts.push({ key: "top", label: "⭐AI荐" });
     if (poolItems.some(i => i.rerollReq && i.rerollReq.requestedAt)) opts.push({ key: "reroll", label: "↻待重算" });
@@ -1710,7 +1780,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       ` · V2标题 ${tpReady}/${pi.length}`
     );
     const manualWrite = state.items.filter(i => itemPool(i) === "manual" && isWriteItem(i)).length;
-    const dockUse = state.pool === "auto" ? writeCnt : (state.pool === "all" ? writeCnt : manualWrite);
+    const dockUse = (state.pool === "auto" || state.pool === "self" || state.pool === "all") ? writeCnt : manualWrite;
     $("#dock-cnt").textContent = String(dockUse);
     $("#dock-rem").textContent = `剩 ${rem}`;
   }
@@ -1728,7 +1798,8 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
       if (f === "must") return Boolean(i.mustWrite || i.grade === "A");
       if (f === "t0") return i.priorityTier === "T0";
       if (f === "today") return i.publishToday === true;
-      if (f === "twexp") return i.slotTag === "pure_tw_internal" || i.selfAccountOnly === true;
+      if (f === "twexp") return isSelfTwItem(i);
+      if (f === "phexp") return isSelfPhItem(i);
       if (f === "evergreen") return i.slotTag === "new_year_evergreen" || i.lowTimeSensitivity === true;
       if (f === "top") return Boolean(i.titlePack && i.titlePack.topPick);
       if (f === "reroll") return Boolean(i.rerollReq && i.rerollReq.requestedAt);
@@ -1748,8 +1819,16 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     list.textContent = "";
     if (!shown.length) {
       const e = el("div", "empty");
-      e.append(el("h2", null, f === "pending" ? "🎉 这一池全部批完了！" : "这个筛选下没有条目"));
-      if (f === "pending") e.append(el("p", null, "点底部红色「导出甲方 .md」即可一键排好序下载。"));
+      if (state.pool === "self" && pi.length === 0) {
+        e.append(el("h2", null, "该日期暂无自用池数据"));
+        e.append(el("p", null, "自用栏（4 条岛内撕逼 + 4 条菲律宾）为 2026-12-30 新三池规则，历史双池日期自用栏自动显示 0 条。"));
+      } else if (state.pool === "auto" && pi.length === 0) {
+        e.append(el("h2", null, "该日期暂无自动池数据"));
+        e.append(el("p", null, "该历史日期为早期单池归档，请切换「手动」栏查看。"));
+      } else {
+        e.append(el("h2", null, f === "pending" ? "🎉 这一池全部批完了！" : "这个筛选下没有条目"));
+        if (f === "pending") e.append(el("p", null, "点底部红色「导出甲方 .md」即可一键排好序下载。"));
+      }
       list.append(e);
       return;
     }
@@ -1757,7 +1836,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   }
 
   function renderAll() {
-    renderPools(); renderTopPickBar(); renderLockBar(); renderAutoBar(); renderFilters(); renderTally(); renderList();
+    renderPools(); renderTopPickBar(); renderLockBar(); renderAutoBar(); renderSelfBar(); renderFilters(); renderTally(); renderList();
   }
 
   async function selectDay(id, force = false) {
@@ -2070,7 +2149,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     });
 
     const finalOrdered = writeItems.slice().sort((a, b) => (validDailySeq(a) || 99999) - (validDailySeq(b) || 99999) || fallbackSeqCmp(a, b));
-    const lockPool = hasAutoPool() ? state.pool : "manual";
+    const lockPool = hasMultiPool() ? state.pool : "manual";
     const newLock = {
       lockedAt: now,
       pool: lockPool,
@@ -2119,7 +2198,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
   $("#btn-renumber-write").onclick = renumberTodayWrite;
 
   $("#btn-open-export").onclick = () => {
-    const targetPool = state.pool === "auto" ? "auto" : (state.pool === "all" ? "all" : "manual");
+    const targetPool = ["manual", "auto", "self", "all"].includes(state.pool) ? state.pool : "manual";
     const rad = document.querySelector(`input[name="exp-pool"][value="${targetPool}"]`);
     if (rad) rad.checked = true;
     const incBk = $("#opt-inc-backup");
@@ -2201,8 +2280,10 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     const day = state.day; if (!day) return;
     const now = new Date().toISOString();
     const id = `${day}-c${Date.now().toString().slice(-4)}`;
+    const targetPool = state.pool === "self" ? "self" : "manual";
     const newItem = {
-      id, date: day, order: state.items.length + 1, pool: "manual", custom: true,
+      id, date: day, order: state.items.length + 1, pool: targetPool, custom: true,
+      ...(targetPool === "self" ? { selfAccountOnly: true } : {}),
       kind: "临时加题", dir: "手工补录", side: "",
       title: title || `临时链接 · ${shortHost(url)}`, alt: "", first: day, place: "", speaker: "", story: "",
       sources: [{ name: shortHost(url), url }], primaryUrl: url,
@@ -2214,7 +2295,7 @@ article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--a
     saveDirtyNew(day);
     scheduleFlush(day);
     $("#add-modal").hidden = true;
-    state.pool = "manual";
+    state.pool = targetPool;
     renderAll();
     toast(title ? "已加入今日已采用" : "已加入并标为待算标题");
   };
