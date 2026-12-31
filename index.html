@@ -210,6 +210,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
 .cand-text { font-family: var(--serif); font-size: 16px; line-height: 1.42; font-weight: 600; }
 .cand-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--muted); font-family: var(--mono); }
 .cand-meta .star { color: var(--pencil); font-weight: 600; font-family: var(--sans); }
+.cand-meta .hot { color: var(--warn); font-weight: 600; font-family: var(--sans); }
 .cand-meta .bdg { background: var(--sheet); border: 1px solid var(--rule); padding: 0 5px; border-radius: 4px; font-family: var(--sans); }
 
 /* 自由乐高拼装器 */
@@ -524,16 +525,38 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     return m ? `${m[2]}.${m[3]}` : (day || "今日");
   }
 
+  function defaultCandTag(idx, total) {
+    if (total >= 4) return ["老板悬念", "具象藏锋", "大悬念", "夸张拉满"][idx] || "备选";
+    return ["悬念型", "极致夸张型", "老板原生风格"][idx] || "备选";
+  }
+
+  function isExaggeratedCand(c, total) {
+    const tag = String(c && c.tag || "").trim();
+    if (tag === "极致夸张型" || tag === "夸张拉满") return true;
+    if (tag) return false;
+    return total === 3 ? c.rank === 2 : c.rank === 4;
+  }
+
+  function isStarredCand(c, total) {
+    const tag = String(c && c.tag || "").trim();
+    if (tag === "极致夸张型" || tag === "夸张拉满" || tag === "大悬念") return false;
+    if (tag === "悬念型" || tag === "老板原生风格" || tag === "老板悬念" || tag === "具象藏锋") return true;
+    return total === 3 ? (c.rank === 1 || c.rank === 3) : c.rank <= 2;
+  }
+
   function getCandidates(it) {
     const tp = it && it.titlePack;
     if (!tp || !Array.isArray(tp.candidates)) return [];
-    return tp.candidates.map((c, idx) => {
-      if (typeof c === "string") return { rank: idx + 1, text: c, tag: idx < 2 ? "主推" : "备选", chars: c.length, badges: [] };
+    const rawList = tp.candidates.filter(c => (typeof c === "string" ? c.trim() : (c && (c.text || c.title || "").trim())));
+    const total = rawList.length;
+    return rawList.map((c, idx) => {
+      if (typeof c === "string") return { rank: idx + 1, text: c.trim(), tag: defaultCandTag(idx, total), chars: c.trim().length, badges: [] };
+      const text = (c.text || c.title || "").trim();
       return {
         rank: c.rank || idx + 1,
-        text: (c.text || c.title || "").trim(),
-        tag: c.tag || (idx < 2 ? "主推" : "备选"),
-        chars: c.chars || (c.text || "").length,
+        text,
+        tag: c.tag || defaultCandTag(idx, total),
+        chars: c.chars || text.length,
         badges: Array.isArray(c.badges) ? c.badges : [],
       };
     }).filter(c => c.text);
@@ -542,6 +565,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
   function getLegoGroups(it) {
     const cands = getCandidates(it).slice(0, 4);
     if (cands.length) {
+      const total = cands.length;
       const groups = [];
       cands.forEach((c, idx) => {
         const parts = c.text.split(/[，,：:！？!?；;]/).map(x => x.trim()).filter(Boolean);
@@ -551,7 +575,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
         }
         groups.push({
           rank: c.rank || idx + 1,
-          tag: c.tag || (idx < 2 ? "主推" : "备选"),
+          tag: c.tag || defaultCandTag(idx, total),
           clauses: parts,
         });
       });
@@ -1093,7 +1117,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       slug.append(el("span", "zh " + zc, zt));
     }
     if (buInfo.isRedir || it.linkWarning === "redirect_only") slug.append(el("span", "tag warn", "⚠仅跳转链"));
-    if (it.rerollReq && it.rerollReq.requestedAt) slug.append(el("span", "tag reroll", "↻待换一批"));
+    if (it.pick !== "skip" && it.rerollReq && it.rerollReq.requestedAt) slug.append(el("span", "tag reroll", "↻待换一批"));
     if (it.dispatchStatus === "ready") slug.append(el("span", "tag reroll", "待Bot"));
     if (it.dispatchStatus === "dispatched" || it.dispatchStatus === "done") slug.append(el("span", "tag ok", it.dispatchStatus === "done" ? "已出稿" : "已派发"));
     a.append(slug);
@@ -1246,7 +1270,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     const bs = el("button", "act-btn skip", "不要");
     bs.type = "button";
     bs.setAttribute("aria-pressed", "false");
-    bs.onclick = () => patchItem(it, { pick: "skip", grade: "", mustWrite: false, writeQueue: null, dailySeq: null }, { rerenderList: true });
+    bs.onclick = () => patchItem(it, { pick: "skip", grade: "", mustWrite: false, writeQueue: null, dailySeq: null, writingBrief: null, briefPills: null, rerollReq: null }, { rerenderList: true });
 
     act.append(bu, bs);
     if (it.pick === "use") {
@@ -1351,7 +1375,8 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
           cb.type = "button";
           cb.append(el("div", "cand-text", (isPicked ? "● " : "○ ") + c.text));
           const cm = el("div", "cand-meta");
-          if (c.rank <= 2) cm.append(el("span", "star", `⭐ #${c.rank} ${c.tag}`));
+          if (isStarredCand(c, cands.length)) cm.append(el("span", "star", `⭐ #${c.rank} ${c.tag}`));
+          else if (isExaggeratedCand(c, cands.length)) cm.append(el("span", "hot", `🔥 #${c.rank} ${c.tag}`));
           else cm.append(el("span", null, `#${c.rank} ${c.tag}`));
           cm.append(el("span", null, `${c.chars}字`));
           (c.badges || []).slice(0, 3).forEach(b => cm.append(el("span", "bdg", b)));
@@ -1749,7 +1774,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     if (poolItems.some(isSelfPhItem)) opts.push({ key: "phexp", label: "🇵🇭菲律宾" });
     if (poolItems.some(i => i.slotTag === "new_year_evergreen" || i.lowTimeSensitivity === true)) opts.push({ key: "evergreen", label: "📅元旦定时" });
     if (poolItems.some(i => i.titlePack && i.titlePack.topPick)) opts.push({ key: "top", label: "⭐AI荐" });
-    if (poolItems.some(i => i.rerollReq && i.rerollReq.requestedAt)) opts.push({ key: "reroll", label: "↻待重算" });
+    if (poolItems.some(i => i.pick !== "skip" && i.rerollReq && i.rerollReq.requestedAt)) opts.push({ key: "reroll", label: "↻待重算" });
     KIND_ORDER.filter(k => kinds.has(k)).forEach(k => opts.push({ key: k, label: k }));
     [...kinds].filter(k => !KIND_ORDER.includes(k)).forEach(k => opts.push({ key: k, label: k }));
     if (!opts.some(o => o.key === state.filter)) state.filter = "all";
@@ -1802,7 +1827,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       if (f === "phexp") return isSelfPhItem(i);
       if (f === "evergreen") return i.slotTag === "new_year_evergreen" || i.lowTimeSensitivity === true;
       if (f === "top") return Boolean(i.titlePack && i.titlePack.topPick);
-      if (f === "reroll") return Boolean(i.rerollReq && i.rerollReq.requestedAt);
+      if (f === "reroll") return i.pick !== "skip" && Boolean(i.rerollReq && i.rerollReq.requestedAt);
       return i.kind === f;
     });
     if (f === "use") {
