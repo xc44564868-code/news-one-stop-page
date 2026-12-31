@@ -46,7 +46,10 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
-.wrap { max-width: 780px; margin: 0 auto; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); padding-block: 14px 92px; }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); padding-block: 14px 96px; }
+@media (min-width: 960px) {
+  .wrap { max-width: 1120px; }
+}
 
 header.top { background: var(--paper); padding-block: 4px 6px; display: grid; gap: 7px; }
 nav.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); padding-block: 6px 8px; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; }
@@ -59,6 +62,17 @@ nav.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
 .mini-btn { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
 .mini-btn.accent { border-color: var(--pencil); color: var(--pencil); font-weight: 600; }
 .mini-btn:active { opacity: 0.7; }
+.sync-pill { font: inherit; font-family: var(--mono); font-size: 11.5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ok); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.sync-pill.pending { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.sync-pill.error { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+.kb-hint { display: none; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+@media (min-width: 960px) { .kb-hint { display: inline; } }
+.dir-select { font: inherit; font-size: 12.5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; max-width: 190px; }
+.dir-select.active { border-color: var(--pencil); color: var(--pencil); font-weight: 600; }
+.chip.toggle-on { background: var(--auto-soft); border-color: var(--auto); color: var(--auto); font-weight: 600; }
+.banner.cmd-bar { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 55%, var(--rule)); padding: 7px 11px; }
+.banner.cmd-bar .cmd-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.banner.cmd-bar button { background: var(--sheet); border-color: var(--warn); color: var(--warn); font-size: 12px; padding: 4px 10px; }
 
 .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .row.hscroll { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
@@ -103,12 +117,22 @@ main { display: grid; gap: 12px; margin-top: 12px; }
 .empty { background: var(--sheet); border: 1px dashed var(--rule); border-radius: 10px; padding: 26px 18px; color: var(--muted); text-align: center; }
 .empty h2 { font-family: var(--serif); color: var(--ink); font-size: 17px; margin: 0 0 6px; }
 
-article.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 11px; padding: 14px 14px 12px; display: grid; gap: 8px; min-width: 0; }
+article.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 11px; padding: 14px 14px 12px; display: grid; gap: 8px; min-width: 0; transition: box-shadow .14s, border-color .14s; }
+article.card.kb-focus { outline: 2px solid var(--auto); outline-offset: 2px; }
 article.card.use { border-color: var(--pencil); box-shadow: inset 4px 0 0 var(--pencil); }
 article.card.auto-item.use { border-color: var(--auto); box-shadow: inset 4px 0 0 var(--auto); }
 article.card.self-item.use { border-color: var(--self); box-shadow: inset 4px 0 0 var(--self); }
 article.card.use.backup { border-style: dashed; border-color: var(--warn); box-shadow: inset 4px 0 0 var(--warn); opacity: 0.86; }
-article.card.skip { opacity: 0.56; padding-block: 10px; gap: 6px; }
+article.card.skip { opacity: 0.62; padding-block: 10px; gap: 6px; }
+.cluster-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; margin-top: 2px; border-radius: 8px; background: color-mix(in srgb, var(--auto-soft) 55%, var(--paper)); border: 1px dashed color-mix(in srgb, var(--auto) 55%, var(--rule)); font-size: 12px; color: var(--auto); }
+.cluster-bar button { font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--auto); background: var(--sheet); color: var(--auto); cursor: pointer; }
+.cluster-group-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 11px; border-radius: 8px; background: var(--auto-soft); color: var(--auto); font-size: 12.5px; font-weight: 600; }
+.cluster-group-hd button { font: inherit; font-size: 11.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--auto); background: var(--sheet); color: var(--auto); cursor: pointer; }
+.warn-btn { font: inherit; font-size: 11.5px; padding: 1px 7px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--bad) 55%, var(--rule)); background: var(--bad-soft); color: var(--bad); font-weight: 600; cursor: pointer; }
+.warn-btn.peak { border-color: color-mix(in srgb, var(--warn) 60%, var(--rule)); background: var(--warn-soft); color: var(--warn); }
+.warn-detail { font-size: 12px; color: var(--bad); background: var(--bad-soft); border-radius: 6px; padding: 5px 9px; line-height: 1.45; }
+.warn-detail.peak { color: var(--warn); background: var(--warn-soft); }
+.zh.has-note { cursor: pointer; text-decoration: underline dotted; }
 
 .slug { display: flex; flex-wrap: wrap; gap: 5px 7px; align-items: center; font-size: 11.5px; color: var(--muted); }
 .slug .no { font-family: var(--mono); color: var(--ink); font-weight: 600; }
@@ -173,6 +197,10 @@ article.card.self-item .act-btn.use[aria-pressed="true"] { background: var(--sel
 .must-btn[aria-pressed="true"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
 .queue-btn { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--ok); background: var(--ok-soft); color: var(--ok); cursor: pointer; min-height: 36px; }
 .queue-btn[aria-pressed="false"] { border-color: var(--warn); border-style: dashed; background: var(--warn-soft); color: var(--warn); }
+.done-next-btn { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--auto); background: var(--auto-soft); color: var(--auto); cursor: pointer; min-height: 36px; }
+.more-btn { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted); cursor: pointer; min-height: 34px; }
+.more-btn[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+.more-tray { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 6px 9px; border-radius: 8px; background: var(--paper); border: 1px dashed var(--rule); }
 .saved { font-size: 11.5px; color: var(--muted); margin-left: auto; }
 .saved.err { color: var(--bad); }
 
@@ -197,21 +225,49 @@ article.card.self-item .act-btn.use[aria-pressed="true"] { background: var(--sel
 .td-tool { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; }
 .td-tool[aria-pressed="true"] { background: var(--lego-soft); border-color: var(--lego); color: var(--lego); font-weight: 600; }
 
-.selected-banner { background: var(--pencil-soft); border: 1px solid color-mix(in srgb, var(--pencil) 40%, transparent); border-radius: 8px; padding: 7px 10px; display: grid; gap: 4px; }
-.selected-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-family: var(--serif); font-size: 16.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-.selected-line .rm { font-family: var(--sans); font-size: 11px; color: var(--bad); background: none; border: none; cursor: pointer; padding: 2px 5px; flex: 0 0 auto; }
-.selected-sub { font-size: 11px; color: var(--pencil); font-family: var(--mono); }
+/* 统一原地定稿区（点击标题直接改字，去冗余双渲染） */
+.final-box { background: color-mix(in srgb, var(--pencil-soft) 72%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--pencil) 42%, transparent); border-radius: 9px; padding: 8px 10px; display: grid; gap: 6px; }
+article.card.auto-item .final-box { background: color-mix(in srgb, var(--auto-soft) 68%, var(--sheet)); border-color: color-mix(in srgb, var(--auto) 42%, transparent); }
+article.card.self-item .final-box { background: color-mix(in srgb, var(--self-soft) 68%, var(--sheet)); border-color: color-mix(in srgb, var(--self) 42%, transparent); }
+.final-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--pencil); font-family: var(--mono); }
+article.card.auto-item .final-hd { color: var(--auto); }
+article.card.self-item .final-hd { color: var(--self); }
+.final-hd-acts { display: flex; gap: 5px; align-items: center; }
+.final-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.final-title-btn { flex: 1 1 auto; text-align: left; font-family: var(--serif); font-size: 16.5px; font-weight: 600; color: var(--ink); line-height: 1.42; background: transparent; border: 1px dashed transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; cursor: text; }
+.final-title-btn:hover { border-color: color-mix(in srgb, var(--pencil) 45%, var(--rule)); background: color-mix(in srgb, var(--sheet) 60%, transparent); }
+.final-title-btn .len { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 5px; }
+.final-line-acts { display: flex; gap: 4px; flex: 0 0 auto; align-items: center; }
+.mini-icon-btn { font: inherit; font-size: 11.5px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--rule); background: var(--sheet); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.mini-icon-btn:hover { color: var(--ink); border-color: var(--ink); }
+.mini-icon-btn.danger { color: var(--bad); }
+.inline-edit-wrap { display: grid; gap: 6px; }
+.inline-title-ta { width: 100%; font-family: var(--serif); font-size: 16px; font-weight: 600; line-height: 1.42; padding: 7px 9px; border: 1.5px solid var(--pencil); border-radius: 7px; background: var(--sheet); color: var(--ink); resize: vertical; }
+.inline-edit-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+.inline-edit-btns { display: flex; gap: 5px; align-items: center; }
 
-.cand-list { display: grid; gap: 6px; }
-.cand-btn { width: 100%; text-align: left; font: inherit; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 8px; padding: 9px 11px; cursor: pointer; display: grid; gap: 4px; color: var(--ink); }
-.cand-btn.picked { background: color-mix(in srgb, var(--pencil-soft) 55%, var(--sheet)); border-color: var(--pencil); }
-article.card.auto-item .cand-btn.picked { background: color-mix(in srgb, var(--auto-soft) 60%, var(--sheet)); border-color: var(--auto); }
-article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--self-soft) 60%, var(--sheet)); border-color: var(--self); }
-.cand-text { font-family: var(--serif); font-size: 16px; line-height: 1.42; font-weight: 600; }
-.cand-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+/* 候选列表：手机单列 / PC >=960px 三列横向对比 + 三色细左边条 */
+.cand-list { display: grid; gap: 7px; grid-template-columns: 1fr; }
+@media (min-width: 960px) {
+  .cand-list.cands-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cand-list.cands-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cand-list.cands-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.cand-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; background: var(--paper); border: 1.5px solid var(--rule); border-left: 3.5px solid var(--rule); border-radius: 8px; padding: 9px 10px; min-width: 0; }
+.cand-card.role-suspense { border-left-color: var(--auto); }
+.cand-card.role-exag { border-left-color: var(--warn); }
+.cand-card.role-boss { border-left-color: var(--ok); }
+.cand-card.picked { background: color-mix(in srgb, var(--pencil-soft) 55%, var(--sheet)); border-color: var(--pencil); border-left-width: 4px; }
+article.card.auto-item .cand-card.picked { background: color-mix(in srgb, var(--auto-soft) 60%, var(--sheet)); border-color: var(--auto); }
+article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--self-soft) 60%, var(--sheet)); border-color: var(--self); }
+.cand-select-btn { width: 100%; text-align: left; font: inherit; background: none; border: none; padding: 0; cursor: pointer; color: var(--ink); display: grid; gap: 4px; }
+.cand-text { font-family: var(--serif); font-size: 15.5px; line-height: 1.42; font-weight: 600; word-break: break-word; }
+.cand-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.cand-meta { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--muted); font-family: var(--mono); }
 .cand-meta .star { color: var(--pencil); font-weight: 600; font-family: var(--sans); }
 .cand-meta .hot { color: var(--warn); font-weight: 600; font-family: var(--sans); }
 .cand-meta .bdg { background: var(--sheet); border: 1px solid var(--rule); padding: 0 5px; border-radius: 4px; font-family: var(--sans); }
+.cand-acts { display: flex; gap: 4px; flex: 0 0 auto; margin-left: auto; }
 
 /* 自由乐高拼装器 */
 .sub-panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
@@ -234,28 +290,31 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
 .edit-box textarea, .edit-box input { width: 100%; font-family: var(--serif); font-size: 16px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 7px; background: var(--sheet); color: var(--ink); }
 .edit-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
 
-/* 写作说明胶囊 + 单条一键复制给写稿AI（绝不进甲方导出） */
-.brief-box { background: color-mix(in srgb, var(--auto-soft) 38%, var(--paper)); border: 1px solid color-mix(in srgb, var(--auto) 32%, var(--rule)); border-radius: 8px; padding: 9px 10px; display: grid; gap: 7px; }
-.brief-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--auto); font-weight: 600; }
-.brief-hd small { font-weight: 400; color: var(--muted); }
-.brief-pills { display: flex; gap: 5px; flex-wrap: wrap; }
-.bpill { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+/* 写作说明瘦身区 + 折叠胶囊 + 单条复制给写稿AI（绝不进甲方导出） */
+.brief-box { background: color-mix(in srgb, var(--auto-soft) 32%, var(--paper)); border: 1px solid color-mix(in srgb, var(--auto) 30%, var(--rule)); border-radius: 8px; padding: 7px 9px; display: grid; gap: 6px; }
+.brief-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--auto); font-weight: 600; }
+.brief-hd-right { display: flex; gap: 5px; align-items: center; }
+.brief-pills { display: flex; gap: 5px; flex-wrap: wrap; padding-top: 2px; }
+.bpill { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
 .bpill[aria-pressed="true"] { background: var(--auto); border-color: var(--auto); color: #fff; font-weight: 600; }
-.bpill.quick { border-style: dashed; font-size: 11.5px; color: var(--muted); }
+.bpill.quick { border-style: dashed; font-size: 11px; color: var(--muted); }
 .bpill.quick[aria-pressed="true"] { border-style: solid; color: #fff; }
-.brief-ta { width: 100%; font-family: var(--sans); font-size: 13.5px; line-height: 1.5; padding: 7px 9px; border: 1px solid var(--rule); border-radius: 7px; background: var(--sheet); color: var(--ink); resize: vertical; }
-.copy-ai-btn { width: 100%; font: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--auto); background: var(--auto); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.copy-ai-btn:active { opacity: 0.78; }
+.brief-row { display: flex; gap: 6px; align-items: stretch; }
+.brief-ta { flex: 1 1 auto; min-width: 0; font-family: var(--sans); font-size: 13px; line-height: 1.45; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 7px; background: var(--sheet); color: var(--ink); resize: vertical; }
+.copy-ai-mini { flex: 0 0 auto; font: inherit; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--auto); background: var(--auto); color: #fff; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.copy-ai-mini:active { opacity: 0.78; }
 
-/* 底部悬浮双胶囊 */
-.dock { position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; justify-content: center; gap: 8px; padding-inline: 12px; pointer-events: none; }
-.dock > button { pointer-events: auto; border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; padding: 10px 18px; display: flex; align-items: center; gap: 6px; border: 1px solid transparent; }
+/* 底部悬浮胶囊 */
+.dock { position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; justify-content: center; gap: 7px; padding-inline: 10px; pointer-events: none; flex-wrap: nowrap; }
+.dock > button { pointer-events: auto; border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 9px 14px; display: flex; align-items: center; gap: 5px; border: 1px solid transparent; white-space: nowrap; }
 .dock-export { background: var(--pencil); color: #fff; }
 .dock-export:disabled { opacity: 0.55; }
 .dock-lock { background: var(--ok); color: #fff; }
 .dock-lock.locked { background: var(--sheet); color: var(--ok); border-color: var(--ok) !important; }
 .dock-lock:disabled { opacity: 0.5; }
-.dock-top { background: color-mix(in srgb, var(--sheet) 94%, transparent); color: var(--ink); border-color: var(--rule) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-family: var(--mono); font-size: 12px !important; padding: 10px 13px !important; }
+.dock-next { background: var(--auto); color: #fff; }
+.dock-next:disabled { opacity: 0.45; }
+.dock-top { background: color-mix(in srgb, var(--sheet) 94%, transparent); color: var(--ink); border-color: var(--rule) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-family: var(--mono); font-size: 12px !important; padding: 9px 11px !important; }
 
 /* 弹窗 / 底部抽屉（导出台 + 加临时链接） */
 .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(10, 14, 20, 0.58); display: flex; align-items: flex-end; justify-content: center; }
@@ -270,10 +329,21 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
 .btn-dl-md { background: var(--pencil); border: 1px solid var(--pencil); color: #fff; }
 .btn-copy { background: var(--ink); border: 1px solid var(--ink); color: var(--paper); }
 .btn-dl-docx { background: var(--auto-soft); border: 1px solid var(--auto); color: var(--auto); }
+.btn-putin { background: var(--ok-soft); border: 1px solid var(--ok); color: var(--ok); }
 
 .exp-health { font-size: 12.5px; padding: 7px 10px; border-radius: 7px; }
 .exp-health.ok { background: var(--ok-soft); color: var(--ok); }
 .exp-health.warn { background: var(--bad-soft); color: var(--bad); }
+.exp-lock-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; padding: 7px 10px; border-radius: 7px; background: var(--warn-soft); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--rule)); }
+.exp-lock-box.locked { background: var(--ok-soft); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--rule)); }
+.exp-lock-box label { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; cursor: pointer; color: var(--ink); }
+.exp-auto-remind { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; padding: 7px 10px; border-radius: 7px; background: var(--auto-soft); color: var(--auto); border: 1px solid var(--auto); }
+.exp-auto-remind button { font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--auto); background: var(--auto); color: #fff; cursor: pointer; }
+.order-btns button.q-toggle { font-weight: 600; padding: 4px 8px; }
+.order-btns button.q-toggle.to-bk { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 55%, var(--rule)); }
+.order-btns button.q-toggle.to-wr { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 55%, var(--rule)); }
+.add-pool-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.add-pool-row label { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); cursor: pointer; font-size: 13px; color: var(--ink); margin-bottom: 0; }
 .exp-opts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--muted); }
 .exp-opts label { display: inline-flex; align-items: center; gap: 4px; background: var(--paper); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--rule); cursor: pointer; color: var(--ink); }
 .order-list { display: grid; gap: 6px; max-height: 36dvh; overflow-y: auto; }
@@ -311,6 +381,8 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     <div class="brand">
       <h1>选题一站通<small>V2.0</small></h1>
       <div class="head-right">
+        <span class="kb-hint" title="键盘流快捷键（输入框内自动禁用）">j/k 切卡 · u 采 · s 弃 · e 改题</span>
+        <button class="sync-pill" id="sync-indicator" type="button" title="点击立即同步">✓ 已同步</button>
         <button class="mini-btn accent" id="btn-add-link" type="button">+ 加链接</button>
         <button class="mini-btn" id="btn-refresh" type="button">↻ 刷新</button>
         <button class="mini-btn" id="btn-setup" type="button" hidden>⚙ 密钥</button>
@@ -323,14 +395,30 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
   <nav class="controls" id="controls" aria-label="选题池与筛选">
     <div class="row hscroll" id="pools" aria-label="选题池" hidden></div>
     <div class="row hscroll" id="filters" aria-label="筛选"></div>
+    <div class="row hscroll" id="view-tools" aria-label="板块与视图工具">
+      <select class="dir-select" id="dir-filter" aria-label="按战区板块筛选">
+        <option value="all">全部板块</option>
+      </select>
+      <button class="chip" id="btn-fold-clusters" type="button" aria-pressed="false" title="按同事件簇折叠，默认展1张代表卡并一键展开全簇对比">🗂 同簇折叠</button>
+      <button class="chip" id="btn-prefer-top" type="button" aria-pressed="false" title="将 AI 推荐与 T0 硬菜排在最前，不批量改动采用状态">⭐ 推荐优先</button>
+      <button class="chip" id="btn-auto-scroll" type="button" aria-pressed="true" title="点「不要」后自动平滑滚动到下一张待批卡片">↓ 连刷滚动</button>
+    </div>
   </nav>
+
+  <div class="banner cmd-bar" id="title-cmd-bar" hidden>
+    <div>
+      <strong id="title-cmd-info">有待补算标题</strong>
+      <small id="title-cmd-sub">一键复制补算指令，后台补齐后刷新即出</small>
+    </div>
+    <div class="cmd-btns" id="title-cmd-btns"></div>
+  </div>
 
   <div class="banner top-bar" id="top-pick-bar" hidden>
     <div>
-      <strong id="tp-bar-title">AI 预选 Top 套餐已就绪</strong>
-      <small id="tp-bar-sub">一键预选并自动套用 V2.0 主推 #1，再划掉不想要的即可</small>
+      <strong id="tp-bar-title">AI 推荐排序可用</strong>
+      <small id="tp-bar-sub">安全置顶 AI 推荐与 T0 硬菜，不会批量误标采用</small>
     </div>
-    <button id="btn-apply-top" type="button">一键预选</button>
+    <button id="btn-apply-top" type="button">⭐ 推荐优先排序</button>
   </div>
 
   <div class="banner lock-bar" id="lock-bar" hidden>
@@ -380,8 +468,9 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
 </div>
 
 <div class="dock">
-  <button class="dock-lock" id="btn-dock-lock" type="button" hidden>🔒 锁定开写 (0篇)</button>
-  <button class="dock-export" id="btn-open-export" type="button">📋 导出甲方 .md (<span id="dock-cnt">0</span>)</button>
+  <button class="dock-lock" id="btn-dock-lock" type="button" hidden>🔒 锁号 (0)</button>
+  <button class="dock-export" id="btn-open-export" type="button">📋 导出 (<span id="dock-cnt">0</span>)</button>
+  <button class="dock-next" id="btn-next-pending" type="button">↓ 下一待批</button>
   <button class="dock-top" id="btn-scroll-top" type="button"><span id="dock-rem">剩 0</span> · ↑</button>
 </div>
 
@@ -393,6 +482,14 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       <button class="mini-btn" id="btn-close-export" type="button">✕ 关闭</button>
     </div>
     <div class="modal-bd">
+      <div class="exp-lock-box" id="exp-lock-health">
+        <span id="exp-lock-status">检查锁号状态…</span>
+        <label><input type="checkbox" id="opt-auto-lock" checked> 同时锁定今日开写 #01~#N</label>
+      </div>
+      <div class="exp-auto-remind" id="exp-auto-remind" hidden>
+        <span id="exp-auto-remind-txt"></span>
+        <button id="btn-exp-confirm-auto" type="button">一键确认交给 Bot</button>
+      </div>
       <div class="exp-health ok" id="exp-health">检查中…</div>
       <div class="exp-opts">
         <label><input type="radio" name="exp-pool" value="manual" checked> 仅手动池</label>
@@ -405,7 +502,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
         <label><input type="checkbox" id="opt-inc-notes"> 附带手写备注</label>
       </div>
       <div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">调整交付顺序（编号自动重排并保存）：</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">一站式压单与调序（可直接点「暂存 / 开写」实时压篇数，编号自动重排保存）：</div>
         <div class="order-list" id="order-list"></div>
       </div>
       <div>
@@ -417,6 +514,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       <button class="btn-dl-md" id="btn-dl-md" type="button">📥 下载 .md</button>
       <button class="btn-copy" id="btn-copy-md" type="button">📋 一键复制</button>
       <button class="btn-dl-docx" id="btn-dl-docx" type="button">📄 下载 Word</button>
+      <button class="btn-putin" id="btn-copy-putin" type="button">🤖 复制给 Putin 接手指令</button>
     </div>
   </div>
 </div>
@@ -430,6 +528,14 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     </div>
     <div class="modal-bd">
       <div class="setup" style="margin:0;border:none;padding:0;">
+        <div>
+          <label>归属选题池</label>
+          <div class="add-pool-row">
+            <label><input type="radio" name="add-pool" value="manual" checked> 手动池</label>
+            <label><input type="radio" name="add-pool" value="auto"> 自动池</label>
+            <label><input type="radio" name="add-pool" value="self"> 自用池</label>
+          </div>
+        </div>
         <div>
           <label for="add-url">原始新闻链接（必填，直接贴 URL）</label>
           <input id="add-url" type="url" placeholder="https://..." spellcheck="false">
@@ -456,6 +562,29 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
   const DIRTY_NEW_PREFIX = "onestop_new_";
   const DIRTY_META_PREFIX = "onestop_meta_";
   const LS_RECENT_SKIP = "onestop_recent_skip_reasons";
+  const LS_AUTO_SCROLL = "onestop_auto_scroll";
+  const LS_FOLD_CLUSTERS = "onestop_fold_clusters";
+  const SERIES_TAG_SYNONYMS = {
+    "俄乌战场奇闻": "俄乌奇闻",
+    "战场奇闻": "俄乌奇闻",
+    "俄乌前线奇闻": "俄乌奇闻",
+    "俄乌本土战": "俄乌战况",
+    "俄乌本土战况": "俄乌战况",
+    "俄乌前线战况": "俄乌战况",
+    "美军袭古巴": "美军空袭古巴",
+    "涉日": "涉日硬菜",
+    "对日反制": "涉日硬菜",
+    "菲政坛地震": "菲政坛内斗",
+    "菲政坛震荡": "菲政坛内斗",
+    "菲政坛洗牌": "菲政坛内斗",
+    "杜马死斗": "菲政坛内斗",
+    "美伊暗战": "美伊博弈",
+    "南亚暗战": "南亚博弈",
+    "南亚火药桶": "南亚博弈",
+    "中东暗战": "中东战火",
+    "岛内撕逼": "岛内乱局",
+    "台海岛内": "岛内乱局",
+  };
   const KIND_ORDER = ["孤儿时政", "涉日硬菜", "热点冷门角度", "战场离奇事", "俄乌本土战况", "日本稀土", "国际热点", "岛内撕逼", "菲律宾", "岛内撕逼·试验加配", "临时加题"];
   const SKIP_REASONS = ["缺涉华/无大局", "嘴炮/参数太干", "撞题/旧闻", "额度满挤出", "敏感"];
   const LEGACY_SKIP_REASONS = ["太水", "老调", "撞题"];
@@ -542,6 +671,43 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     if (tag === "极致夸张型" || tag === "夸张拉满" || tag === "大悬念") return false;
     if (tag === "悬念型" || tag === "老板原生风格" || tag === "老板悬念" || tag === "具象藏锋") return true;
     return total === 3 ? (c.rank === 1 || c.rank === 3) : c.rank <= 2;
+  }
+
+  function candRoleClass(c, total) {
+    const tag = String(c && c.tag || "").trim();
+    if (tag === "极致夸张型" || tag === "夸张拉满") return "role-exag";
+    if (tag === "老板原生风格" || tag === "具象藏锋") return "role-boss";
+    if (tag === "悬念型" || tag === "老板悬念" || tag === "大悬念") return "role-suspense";
+    if (total === 3) return c.rank === 2 ? "role-exag" : (c.rank === 3 ? "role-boss" : "role-suspense");
+    return c.rank === 4 ? "role-exag" : (c.rank === 2 ? "role-boss" : "role-suspense");
+  }
+
+  function normalizeSeriesTag(raw) {
+    const s = String(raw || "").replace(/\s+/g, "").replace(/^🔗+/, "");
+    if (!s) return "";
+    return SERIES_TAG_SYNONYMS[s] || s;
+  }
+
+  function getClusterKey(it) {
+    if (!it) return "";
+    const ck = String(it.clusterKey || "").trim();
+    if (ck) return normalizeSeriesTag(ck);
+    const st = it.titlePack && it.titlePack.seriesTag;
+    return normalizeSeriesTag(st);
+  }
+
+  function parseWarningInfo(raw, fallbackLabel) {
+    if (!raw) return null;
+    if (typeof raw === "string") {
+      const s = raw.trim();
+      return s ? { label: fallbackLabel, detail: s } : null;
+    }
+    if (typeof raw === "object") {
+      const detail = String(raw.detail || raw.message || raw.label || "").trim();
+      const label = String(raw.label || fallbackLabel).trim();
+      return (label || detail) ? { label: label || fallbackLabel, detail: detail || label } : null;
+    }
+    return null;
   }
 
   function getCandidates(it) {
@@ -694,11 +860,18 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     days: [], day: initialDate || null, items: [],
     dayDocs: {}, dayShas: {},
     dirty: {}, dirtyNew: {}, dirtyMeta: {},
-    timers: {}, inFlight: {}, savedEls: {},
-    uiOpen: {}, // itemId -> { multi, lego, edit, reroll, note, skipEdit, legoSeq }
+    timers: {}, inFlight: {}, savedEls: {}, syncError: {},
+    uiOpen: {}, // itemId -> { multi, lego, reroll, note, skipEdit, legoSeq, editingIdx, editDraft, briefPillsOpen, moreOpen, warnOpen }
     pool: initialPool || "manual",
     userPickedPool: Boolean(initialPool),
     filter: "all",
+    dirFilter: "all",
+    foldClusters: (() => { try { return localStorage.getItem(LS_FOLD_CLUSTERS) === "1"; } catch (_) { return false; } })(),
+    expandedClusters: new Set(),
+    preferTopSort: false,
+    autoScroll: (() => { try { return localStorage.getItem(LS_AUTO_SCROLL) !== "0"; } catch (_) { return true; } })(),
+    pinnedPendingIds: new Set(),
+    focusedId: "",
   };
 
   function itemPool(it) {
@@ -806,8 +979,14 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
   }
 
   function getUi(id) {
-    if (!state.uiOpen[id]) state.uiOpen[id] = { multi: false, lego: false, edit: false, reroll: false, note: false, skipEdit: false, legoSeq: [] };
+    if (!state.uiOpen[id]) {
+      state.uiOpen[id] = {
+        multi: false, lego: false, reroll: false, note: false, skipEdit: false,
+        legoSeq: [], editingIdx: -1, editDraft: null, autoFocusEdit: false, briefPillsOpen: false, moreOpen: false, warnOpen: false,
+      };
+    }
     if (!Array.isArray(state.uiOpen[id].legoSeq)) state.uiOpen[id].legoSeq = [];
+    if (typeof state.uiOpen[id].editingIdx !== "number") state.uiOpen[id].editingIdx = -1;
     return state.uiOpen[id];
   }
 
@@ -845,7 +1024,36 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
   const saveDirty = d => saveLS(DIRTY_PREFIX, d, getDirty(d), Object.keys(getDirty(d)).length === 0);
   const saveDirtyNew = d => saveLS(DIRTY_NEW_PREFIX, d, getDirtyNew(d), getDirtyNew(d).length === 0);
   const saveDirtyMeta = d => saveLS(DIRTY_META_PREFIX, d, getDirtyMeta(d), !getDirtyMeta(d));
-  const hasPending = d => Object.keys(getDirty(d)).length > 0 || getDirtyNew(d).length > 0 || Boolean(getDirtyMeta(d));
+  const hasPending = d => Boolean(d) && (Object.keys(getDirty(d)).length > 0 || getDirtyNew(d).length > 0 || Boolean(getDirtyMeta(d)));
+  function countPendingForDay(d) {
+    if (!d) return 0;
+    return Object.keys(getDirty(d)).length + getDirtyNew(d).length + (getDirtyMeta(d) ? 1 : 0);
+  }
+  function renderSyncIndicator() {
+    const btn = $("#sync-indicator");
+    if (!btn) return;
+    const d = state.day;
+    const n = countPendingForDay(d);
+    const err = d ? state.syncError[d] : "";
+    const busy = Boolean(d && state.inFlight[d]);
+    btn.classList.remove("pending", "error");
+    if (err) {
+      btn.classList.add("error");
+      btn.textContent = "⚠ 同步失败·点此重试";
+      btn.title = `上次同步失败（${err}），点击立即重试`;
+    } else if (busy) {
+      btn.classList.add("pending");
+      btn.textContent = n > 0 ? `⏳ 同步中(${n})…` : "⏳ 同步中…";
+      btn.title = "正在写入远端仓库";
+    } else if (n > 0) {
+      btn.classList.add("pending");
+      btn.textContent = `⏳ 待同步 ${n}`;
+      btn.title = "已暂存本地，点击立即同步";
+    } else {
+      btn.textContent = "✓ 已同步";
+      btn.title = "全部更改已同步";
+    }
+  }
 
   function setDirtyMetaKey(day, key, val) {
     let cur = getDirtyMeta(day);
@@ -938,10 +1146,11 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     if (state.timers[day]) clearTimeout(state.timers[day]);
     const delay = state.mode === "local" ? 300 : 2500;
     state.timers[day] = setTimeout(() => { state.timers[day] = null; flushDay(day); }, delay);
+    renderSyncIndicator();
   }
 
   async function flushDay(day) {
-    if (state.inFlight[day] || !hasPending(day)) return;
+    if (!day || state.inFlight[day] || !hasPending(day)) { renderSyncIndicator(); return; }
     const dm = getDirty(day), dn = getDirtyNew(day), dmeta = getDirtyMeta(day);
     const snapIds = Object.keys(dm);
     const snap = {}; snapIds.forEach(id => { snap[id] = JSON.stringify(dm[id]); });
@@ -949,6 +1158,8 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     const snapMetaStr = dmeta ? JSON.stringify(dmeta) : "";
 
     state.inFlight[day] = true;
+    state.syncError[day] = "";
+    renderSyncIndicator();
     markSaved(day, snapIds, "保存中…", false);
     try {
       if (state.mode === "local") {
@@ -1001,19 +1212,92 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       if (snapMetaStr && JSON.stringify(getDirtyMeta(day)) === snapMetaStr) {
         state.dirtyMeta[day] = null; saveDirtyMeta(day);
       }
+      state.syncError[day] = "";
       markSaved(day, doneIds, "已保存 ✓", false);
       status("");
       if (day === state.day) { renderAutoBar(); renderLockBar(); }
     } catch (e) {
+      state.syncError[day] = e.message || "网络异常";
       markSaved(day, snapIds, "暂存本地", true);
-      status(`同步失败（${e.message || "网络异常"}），已暂存本地，点「刷新」可自动重传。`, true);
+      status(`同步失败（${state.syncError[day]}），已暂存本地，点右上角「同步失败」或「刷新」重传。`, true);
     } finally {
       state.inFlight[day] = false;
-      if (hasPending(day) && !state.timers[day]) scheduleFlush(day);
+      renderSyncIndicator();
+      if (hasPending(day) && !state.timers[day] && !state.syncError[day]) scheduleFlush(day);
     }
   }
 
-  function patchItem(it, patch, { rerenderCard = false, rerenderList = false } = {}) {
+  async function ensureFlushedBeforeNav(day = state.day) {
+    if (!day) return;
+    if (state.timers[day]) {
+      clearTimeout(state.timers[day]);
+      state.timers[day] = null;
+    }
+    if (hasPending(day)) await flushDay(day);
+  }
+
+  function refreshSeqBadgesInDom() {
+    const qd = computeQueueDisplay(currentPoolItems());
+    document.querySelectorAll("article.card[data-id]").forEach(cardEl => {
+      const id = cardEl.dataset.id;
+      const it = state.items.find(x => x.id === id);
+      if (!it) return;
+      const isBk = isBackupItem(it);
+      cardEl.classList.toggle("backup", it.pick === "use" && isBk);
+      const badge = cardEl.querySelector(".seq-badge");
+      const qInfo = it.pick === "use" ? qd.map[id] : null;
+      if (badge && qInfo) {
+        const seqNum = String(qInfo.seq).padStart(2, "0");
+        badge.className = "seq-badge " + (qInfo.isBackup ? "backup" : "write");
+        badge.textContent = qInfo.isBackup ? `备#${seqNum}` : `#${seqNum}`;
+      }
+    });
+  }
+
+  function setFocusedCard(id, scroll = false) {
+    document.querySelectorAll("article.card.kb-focus").forEach(el => el.classList.remove("kb-focus"));
+    state.focusedId = id || "";
+    if (!id) return;
+    const cardEl = document.querySelector(`article.card[data-id="${CSS.escape(id)}"]`);
+    if (cardEl) {
+      cardEl.classList.add("kb-focus");
+      if (scroll) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function scrollToNextPending(afterId = null) {
+    const cards = [...document.querySelectorAll("article.card[data-id]")];
+    if (!cards.length) { toast("当前视图没有卡片"); return false; }
+    let startIdx = -1;
+    if (afterId) {
+      startIdx = cards.findIndex(c => c.dataset.id === afterId);
+    } else {
+      const topCut = 110;
+      startIdx = cards.findIndex(c => c.getBoundingClientRect().top > topCut) - 1;
+      if (startIdx < -1) startIdx = -1;
+    }
+    const isPendingEl = (c) => {
+      const it = state.items.find(x => x.id === c.dataset.id);
+      return Boolean(it && !it.pick);
+    };
+    let target = null;
+    for (let i = startIdx + 1; i < cards.length; i++) {
+      if (isPendingEl(cards[i])) { target = cards[i]; break; }
+    }
+    if (!target) {
+      for (let i = 0; i <= Math.min(startIdx, cards.length - 1); i++) {
+        if (isPendingEl(cards[i]) && cards[i].dataset.id !== afterId) { target = cards[i]; break; }
+      }
+    }
+    if (!target) {
+      if (!afterId) toast("当前视图已无待批卡片");
+      return false;
+    }
+    setFocusedCard(target.dataset.id, true);
+    return true;
+  }
+
+  function patchItem(it, patch, { rerenderCard = false, rerenderList = false, refreshSeq = false } = {}) {
     const day = state.day;
     const now = new Date().toISOString();
     const fullPatch = { ...patch, pickedAt: now };
@@ -1034,16 +1318,56 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     renderLockBar();
     renderAutoBar();
     renderTopPickBar();
+    renderTitleCmdBar();
+    renderSyncIndicator();
 
     if (rerenderList) {
       renderList();
     } else if (rerenderCard) {
       const old = document.querySelector(`article.card[data-id="${CSS.escape(it.id)}"]`);
-      if (old) old.replaceWith(buildCard(it));
+      if (old) {
+        const nextCard = buildCard(it);
+        if (state.focusedId === it.id) nextCard.classList.add("kb-focus");
+        old.replaceWith(nextCard);
+      }
+      if (refreshSeq) refreshSeqBadgesInDom();
     } else {
       markSaved(day, [it.id], "保存中…", false);
+      if (refreshSeq) refreshSeqBadgesInDom();
     }
     scheduleFlush(day);
+  }
+
+  function adoptItem(it) {
+    const cands = getCandidates(it);
+    if (it.pick === "use") {
+      state.pinnedPendingIds.delete(it.id);
+      patchItem(it, { pick: "", writeQueue: null, dailySeq: null }, { rerenderCard: true, refreshSeq: true });
+      return;
+    }
+    if (state.filter === "pending") state.pinnedPendingIds.add(it.id);
+    const patch = { pick: "use", writeQueue: "write", skipReason: "" };
+    if ((!it.selectedTitles || !it.selectedTitles.length) && cands.length) {
+      patch.selectedTitles = [cands[0].text];
+      patch.selectedSource = "auto_pick_1";
+    }
+    const bc = getBriefConfig(it);
+    if (typeof it.writingBrief !== "string" && bc.defText) {
+      patch.writingBrief = bc.defText;
+    }
+    patchItem(it, patch, { rerenderCard: true, refreshSeq: true });
+  }
+
+  function skipItem(it, { autoAdvance = true } = {}) {
+    if (state.filter === "pending") state.pinnedPendingIds.add(it.id);
+    patchItem(
+      it,
+      { pick: "skip", grade: "", mustWrite: false, writeQueue: null, dailySeq: null, writingBrief: null, briefPills: null, rerollReq: null },
+      { rerenderCard: true, refreshSeq: true }
+    );
+    if (autoAdvance && state.autoScroll && (state.filter === "all" || state.filter === "pending" || state.filter === "hide_skip")) {
+      setTimeout(() => scrollToNextPending(it.id), 90);
+    }
   }
 
   function buildCard(it, qdMap) {
@@ -1057,9 +1381,15 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     const qMap = qdMap || (it.pick === "use" ? computeQueueDisplay(currentPoolItems()).map : null);
     const qInfo = (it.pick === "use" && qMap) ? qMap[it.id] : null;
     const isBackup = isBackupItem(it);
+    const dupeWarn = parseWarningInfo(it.dupeWarning, "疑撞车");
+    const peakWarn = parseWarningInfo(it.peakWarning, "48h同线");
 
     const a = el("article", "card" + (p === "auto" ? " auto-item" : p === "self" ? " self-item" : "") + (it.pick === "use" ? (" use" + (isBackup ? " backup" : "")) : it.pick === "skip" ? " skip" : ""));
     a.dataset.id = it.id;
+    a.onclick = (e) => {
+      if (e.target && e.target.closest("button,a,input,textarea,select,summary")) return;
+      setFocusedCard(it.id, false);
+    };
 
     // 1. 顶部徽章行
     const slug = el("div", "slug");
@@ -1078,12 +1408,12 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     else if (it.grade) slug.append(el("span", "tag", `旧评:${it.grade}`));
     if (it.priorityTier === "T0") {
       const t0 = el("span", "tag t0", "🔥 T0硬菜");
-      t0.title = "高价值T0硬菜（只读标签）：建议优先分发高权重号（账号4/1/2），避免错配给低爆款率号3";
+      t0.title = "高价值T0硬菜（只读标签）：建议优先分发高权重号";
       slug.append(t0);
     }
     if (it.publishToday === true) {
       const td = el("span", "tag today", "⚡ 当日必发");
-      td.title = "突发实兵/重大裁决政斗节点（只读标签）：当日发27.0% vs 次日16.3% vs ≥2天0%";
+      td.title = "突发实兵/重大裁决政斗节点（只读标签）：当日发转化率远高于次日";
       slug.append(td);
     }
     if (isSelfTwItem(it)) {
@@ -1107,14 +1437,35 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     }
     if (tp.topPick) slug.append(el("span", "tag top", "⭐AI荐"));
     if (tp.canSplit) slug.append(el("span", "tag split", "🐟可拆2篇"));
-    if (tp.seriesTag) slug.append(el("span", "tag series", `🔗${tp.seriesTag}`));
+    const normSeries = normalizeSeriesTag(tp.seriesTag);
+    if (normSeries) slug.append(el("span", "tag series", `🔗${normSeries}`));
     if (it.kind && !it.custom) slug.append(el("span", "tag", it.kind));
     if (it.dir) slug.append(el("span", "tag", it.dir));
     if (it.zh != null && it.zh >= 0) {
       const isRelaxed = p === "auto" || p === "self";
       const zc = isRelaxed ? (it.zh <= 2 ? "orphan" : "hot") : (it.zh <= 2 ? "orphan" : it.zh <= 10 ? "angle" : "stale");
-      const zt = isRelaxed ? `中文${it.zh}篇` : (it.zh <= 2 ? `孤儿·${it.zh}篇` : it.zh <= 10 ? `换角度·${it.zh}篇` : `写烂·${it.zh}篇`);
-      slug.append(el("span", "zh " + zc, zt));
+      const zNote = String(it.zhNote || "").trim();
+      const zt = (isRelaxed ? `中文${it.zh}篇` : (it.zh <= 2 ? `孤儿·${it.zh}篇` : it.zh <= 10 ? `换角度·${it.zh}篇` : `写烂·${it.zh}篇`)) + (zNote ? " ⓘ" : "");
+      const zEl = el("span", "zh " + zc + (zNote ? " has-note" : ""), zt);
+      if (zNote) {
+        zEl.title = zNote;
+        zEl.onclick = (e) => { e.stopPropagation(); toast(`中文核查：${zNote}`); };
+      }
+      slug.append(zEl);
+    }
+    if (dupeWarn) {
+      const wb = el("button", "warn-btn", `⚠ ${dupeWarn.label}`);
+      wb.type = "button";
+      wb.title = dupeWarn.detail + "（点击展开详情）";
+      wb.onclick = (e) => { e.stopPropagation(); ui.warnOpen = !ui.warnOpen; a.replaceWith(buildCard(it)); };
+      slug.append(wb);
+    }
+    if (peakWarn) {
+      const pb = el("button", "warn-btn peak", `⚠ ${peakWarn.label}`);
+      pb.type = "button";
+      pb.title = peakWarn.detail + "（点击展开详情）";
+      pb.onclick = (e) => { e.stopPropagation(); ui.warnOpen = !ui.warnOpen; a.replaceWith(buildCard(it)); };
+      slug.append(pb);
     }
     if (buInfo.isRedir || it.linkWarning === "redirect_only") slug.append(el("span", "tag warn", "⚠仅跳转链"));
     if (it.pick !== "skip" && it.rerollReq && it.rerollReq.requestedAt) slug.append(el("span", "tag reroll", "↻待换一批"));
@@ -1122,10 +1473,18 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     if (it.dispatchStatus === "dispatched" || it.dispatchStatus === "done") slug.append(el("span", "tag ok", it.dispatchStatus === "done" ? "已出稿" : "已派发"));
     a.append(slug);
 
+    if (ui.warnOpen && (dupeWarn || peakWarn)) {
+      if (dupeWarn) a.append(el("div", "warn-detail", `撞车核查：${dupeWarn.detail}`));
+      if (peakWarn) a.append(el("div", "warn-detail peak", peakWarn.detail));
+    }
+
     // 2. 透明导语（2秒看懂事件）
     a.append(el("h2", "brief-title", it.title || buInfo.url || "（无导语）"));
 
-    // 3. 若已点「不要」：折叠成紧凑条 + 5 个精准胶囊 + 1 秒手填自定义理由
+    const dm = getDirty(state.day);
+    const savedInitText = dm[it.id] ? "待同步…" : (it.pickedAt ? "已保存 ✓" : "");
+
+    // 3. 若已点「不要」：折叠成紧凑条 + 5 个精准胶囊 + 1 秒手填自定义理由 + 保存状态反馈
     if (it.pick === "skip") {
       const parsedSkip = parseSkipReason(it.skipReason);
       const sr = el("div", "skip-reasons");
@@ -1157,10 +1516,17 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       cb.onclick = () => { ui.skipEdit = !ui.skipEdit; a.replaceWith(buildCard(it)); };
       sr.append(cb);
 
+      const savedSkip = el("span", "saved", savedInitText);
+      state.savedEls[it.id] = savedSkip;
+      sr.append(savedSkip);
+
       const undo = el("button", "skip-pill", "撤销");
       undo.type = "button";
-      undo.style.marginLeft = "auto";
-      undo.onclick = () => { ui.skipEdit = false; patchItem(it, { pick: "", skipReason: "" }, { rerenderCard: true }); };
+      undo.onclick = () => {
+        ui.skipEdit = false;
+        state.pinnedPendingIds.delete(it.id);
+        patchItem(it, { pick: "", skipReason: "" }, { rerenderCard: true, refreshSeq: true });
+      };
       sr.append(undo);
       a.append(sr);
 
@@ -1250,29 +1616,17 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     const bu = el("button", "act-btn use", it.pick === "use" ? "✓ 已采用" : "采用");
     bu.type = "button";
     bu.setAttribute("aria-pressed", String(it.pick === "use"));
-    bu.onclick = () => {
-      if (it.pick === "use") {
-        patchItem(it, { pick: "", writeQueue: null, dailySeq: null }, { rerenderList: true });
-      } else {
-        const patch = { pick: "use", writeQueue: "write", skipReason: "" };
-        if ((!it.selectedTitles || !it.selectedTitles.length) && cands.length) {
-          patch.selectedTitles = [cands[0].text];
-          patch.selectedSource = "auto_pick_1";
-        }
-        const bc = getBriefConfig(it);
-        if (typeof it.writingBrief !== "string" && bc.defText) {
-          patch.writingBrief = bc.defText;
-        }
-        patchItem(it, patch, { rerenderList: true });
-      }
-    };
+    bu.onclick = () => adoptItem(it);
 
     const bs = el("button", "act-btn skip", "不要");
     bs.type = "button";
     bs.setAttribute("aria-pressed", "false");
-    bs.onclick = () => patchItem(it, { pick: "skip", grade: "", mustWrite: false, writeQueue: null, dailySeq: null, writingBrief: null, briefPills: null, rerollReq: null }, { rerenderList: true });
+    bs.onclick = () => skipItem(it);
 
     act.append(bu, bs);
+    const isMust = Boolean(it.mustWrite || it.grade === "A");
+    const hasNoteVal = Boolean((it.clientNote || "").trim());
+
     if (it.pick === "use") {
       const qb = el("button", "queue-btn", isBackup ? "备选暂存" : "✓ 今日开写");
       qb.type = "button";
@@ -1280,36 +1634,71 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       qb.setAttribute("aria-pressed", String(!isBackup));
       qb.onclick = () => {
         if (isBackup) {
-          patchItem(it, { writeQueue: "write" }, { rerenderList: true });
+          patchItem(it, { writeQueue: "write" }, { rerenderCard: true, refreshSeq: true });
         } else {
-          patchItem(it, { writeQueue: "backup", dailySeq: null }, { rerenderList: true });
+          patchItem(it, { writeQueue: "backup", dailySeq: null }, { rerenderCard: true, refreshSeq: true });
         }
       };
       act.append(qb);
 
-      const isMust = Boolean(it.mustWrite || it.grade === "A");
-      const mb = el("button", "must-btn", isMust ? "★ 必写" : "☆ 必写");
-      mb.type = "button";
-      mb.title = "标记今日头牌必写（仅内部沉淀，不进甲方导出）";
-      mb.setAttribute("aria-pressed", String(isMust));
-      mb.onclick = () => {
-        const next = !isMust;
-        patchItem(it, { mustWrite: next, grade: next ? "A" : "" }, { rerenderCard: true });
-      };
-      act.append(mb);
+      if (state.filter === "pending") {
+        const dnBtn = el("button", "done-next-btn", "✓ 完成并看下一张");
+        dnBtn.type = "button";
+        dnBtn.onclick = () => {
+          state.pinnedPendingIds.delete(it.id);
+          const moved = scrollToNextPending(it.id);
+          a.remove();
+          if (!document.querySelector("article.card[data-id]")) renderList();
+          else if (!moved) toast("待批卡片已全部审完");
+        };
+        act.append(dnBtn);
+      }
+
+      if (isMust) {
+        const mb = el("button", "must-btn", "★ 必写");
+        mb.type = "button";
+        mb.setAttribute("aria-pressed", "true");
+        mb.onclick = () => patchItem(it, { mustWrite: false, grade: "" }, { rerenderCard: true });
+        act.append(mb);
+      }
+
+      const moreBtn = el("button", "more-btn", "⋯");
+      moreBtn.type = "button";
+      moreBtn.title = "更多（必写标记 / 手写备注）";
+      moreBtn.setAttribute("aria-pressed", String(Boolean(ui.moreOpen)));
+      moreBtn.onclick = () => { ui.moreOpen = !ui.moreOpen; a.replaceWith(buildCard(it)); };
+      act.append(moreBtn);
     }
 
-    const dm = getDirty(state.day);
-    const saved = el("span", "saved", dm[it.id] ? "待同步…" : (it.pickedAt ? "已保存 ✓" : ""));
+    const saved = el("span", "saved", savedInitText);
     state.savedEls[it.id] = saved;
     act.append(saved);
     a.append(act);
 
-    // 7. 若已「采用」：展开标题点选 + 乐高拼装抽屉
+    if (it.pick === "use" && ui.moreOpen) {
+      const tray = el("div", "more-tray");
+      const mb2 = el("button", "must-btn", isMust ? "★ 取消必写" : "☆ 必写");
+      mb2.type = "button";
+      mb2.style.minHeight = "30px";
+      mb2.style.padding = "3px 10px";
+      mb2.setAttribute("aria-pressed", String(isMust));
+      mb2.onclick = () => {
+        const next = !isMust;
+        patchItem(it, { mustWrite: next, grade: next ? "A" : "" }, { rerenderCard: true });
+      };
+      const tNote = el("button", "td-tool", hasNoteVal ? "📝 收起/编辑备注" : "📝 备注");
+      tNote.type = "button";
+      tNote.setAttribute("aria-pressed", String(ui.note || hasNoteVal));
+      tNote.onclick = () => { ui.note = !ui.note; a.replaceWith(buildCard(it)); };
+      tray.append(mb2, tNote);
+      a.append(tray);
+    }
+
+    // 7. 若已「采用」：展开原地直改定稿区 + 三列候选 + 乐高拼装 + 瘦身写作说明
     if (it.pick === "use") {
       const drawer = el("div", "title-drawer");
       const hd = el("div", "td-head");
-      hd.append(el("b", null, cands.length ? `点选定稿标题（${cands.length} 条候选）` : "暂无预计算标题（可手写或标记待算）"));
+      hd.append(el("b", null, cands.length ? `点选或点标题原地直改（${cands.length} 条候选）` : "暂无预计算标题（直接输入定稿或标记待算）"));
 
       const tools = el("div", "td-tools");
       if (cands.length > 1) {
@@ -1324,64 +1713,164 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
         tLego.onclick = () => { ui.lego = !ui.lego; a.replaceWith(buildCard(it)); };
         tools.append(tLego);
       }
-      const tEdit = el("button", "td-tool", "✎ 微调");
-      tEdit.type = "button"; tEdit.setAttribute("aria-pressed", String(ui.edit || !cands.length));
-      tEdit.onclick = () => { ui.edit = !ui.edit; a.replaceWith(buildCard(it)); };
-      tools.append(tEdit);
-
       const tRr = el("button", "td-tool", it.rerollReq ? "↻ 已标重算" : "↻ 换一批");
       tRr.type = "button"; tRr.setAttribute("aria-pressed", String(ui.reroll || Boolean(it.rerollReq)));
       tRr.onclick = () => { ui.reroll = !ui.reroll; a.replaceWith(buildCard(it)); };
       tools.append(tRr);
 
-      const tNote = el("button", "td-tool", it.clientNote ? "📝 有备注" : "📝 备注");
-      tNote.type = "button"; tNote.setAttribute("aria-pressed", String(ui.note || Boolean(it.clientNote)));
-      tNote.onclick = () => { ui.note = !ui.note; a.replaceWith(buildCard(it)); };
-      tools.append(tNote);
-
       hd.append(tools);
       drawer.append(hd);
 
-      // 当前已选定稿展示
-      if (selTitles.length) {
-        const sb = el("div", "selected-banner");
-        const srcTag = it.selectedSource === "auto_pick_1" ? "已自动套用主推 #1（点下方可秒换）" :
-          it.selectedSource === "lego" ? "定稿 · 乐高拼装" :
-          it.selectedSource === "manual" ? "定稿 · 手动微调" : `定稿 · 已选 ${selTitles.length} 条`;
-        sb.append(el("div", "selected-sub", srcTag));
-        selTitles.forEach((st, idx) => {
-          const line = el("div", "selected-line");
-          line.append(el("span", null, `${st} (${st.length}字)`));
+      // 统一原地定稿区（点击定稿标题即原地进入紧凑编辑框，彻底消灭 selected-banner + edit-box 重复占位）
+      const finalBox = el("div", "final-box");
+      const activeList = selTitles.length ? selTitles : (cands.length ? [cands[0].text] : [""]);
+      const forceInlineNew = !cands.length && !selTitles.length;
+      if (forceInlineNew && ui.editingIdx < 0) ui.editingIdx = 0;
+
+      const fhd = el("div", "final-hd");
+      const srcTag = it.selectedSource === "auto_pick_1" ? "定稿 · 主推 #1（点标题原地改字）" :
+        it.selectedSource === "lego" ? "定稿 · 乐高拼装（点标题可续改）" :
+        it.selectedSource === "manual" ? "定稿 · 手改（点标题原地改字）" :
+        selTitles.length > 1 ? `定稿 · 已选 ${selTitles.length} 条（点标题原地改字）` : "定稿（点标题原地改字）";
+      fhd.append(el("span", null, srcTag));
+      const fhdActs = el("div", "final-hd-acts");
+      if (cands.length && (activeList[0] !== cands[0].text || ui.editingIdx >= 0)) {
+        const revBtn = el("button", "mini-icon-btn", "↺ 还原 #1");
+        revBtn.type = "button";
+        revBtn.onmousedown = (e) => e.preventDefault();
+        revBtn.onclick = () => {
+          ui.editingIdx = -1;
+          ui.editDraft = null;
+          patchItem(it, { selectedTitles: [cands[0].text], selectedSource: "pick:1" }, { rerenderCard: true });
+          toast("已还原为候选 #1");
+        };
+        fhdActs.append(revBtn);
+      }
+      fhd.append(fhdActs);
+      finalBox.append(fhd);
+
+      activeList.forEach((st, idx) => {
+        if (ui.editingIdx === idx) {
+          const ew = el("div", "inline-edit-wrap");
+          const ta = el("textarea", "inline-title-ta");
+          ta.rows = 2;
+          ta.placeholder = "输入或语音改写最终标题（Ctrl+Enter 保存 · Esc 取消）…";
+          const initialVal = ui.editDraft !== null ? ui.editDraft : st;
+          ta.value = initialVal;
+          const cnt = el("span", null, `${initialVal.trim().length} 字 · 失焦自动存 · Ctrl+Enter/Esc`);
+          ta.oninput = () => {
+            ui.editDraft = ta.value;
+            cnt.textContent = `${ta.value.trim().length} 字 · 失焦自动存 · Ctrl+Enter/Esc`;
+          };
+          let settled = false;
+          const commitEdit = () => {
+            if (settled) return;
+            settled = true;
+            const v = ta.value.trim();
+            ui.autoFocusEdit = false;
+            if (forceInlineNew && !v) {
+              settled = false;
+              return;
+            }
+            ui.editingIdx = -1;
+            ui.editDraft = null;
+            if (!v || v === st) {
+              a.replaceWith(buildCard(it));
+              return;
+            }
+            const next = activeList.slice();
+            next[idx] = v;
+            const cleaned = next.filter(Boolean);
+            patchItem(it, { selectedTitles: cleaned, selectedSource: "manual" }, { rerenderCard: true });
+            toast("已保存定稿标题");
+          };
+          const cancelEdit = () => {
+            if (settled) return;
+            settled = true;
+            ui.autoFocusEdit = false;
+            ui.editingIdx = -1;
+            ui.editDraft = null;
+            a.replaceWith(buildCard(it));
+          };
+          ta.onkeydown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); commitEdit(); }
+            else if (e.key === "Escape") { e.preventDefault(); cancelEdit(); }
+          };
+          ta.onblur = () => { commitEdit(); };
+
+          const ef = el("div", "inline-edit-foot");
+          const ebtns = el("div", "inline-edit-btns");
+          const cancelB = el("button", "mini-icon-btn", "取消");
+          cancelB.type = "button";
+          cancelB.onmousedown = (e) => e.preventDefault();
+          cancelB.onclick = cancelEdit;
+          const okB = el("button", "btn-primary", "✓ 完成");
+          okB.type = "button";
+          okB.style.padding = "3px 10px";
+          okB.style.fontSize = "12px";
+          okB.onmousedown = (e) => e.preventDefault();
+          okB.onclick = commitEdit;
+          ebtns.append(cancelB, okB);
+          ef.append(cnt, ebtns);
+          ew.append(ta, ef);
+          finalBox.append(ew);
+          if (ui.autoFocusEdit) {
+            ui.autoFocusEdit = false;
+            setTimeout(() => { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (_) {} }, 0);
+          }
+        } else {
+          const line = el("div", "final-line");
+          const tBtn = el("button", "final-title-btn");
+          tBtn.type = "button";
+          tBtn.title = "点击原地改字";
+          tBtn.append(st || "（点此输入定稿标题）", el("span", "len", st ? `${st.length}字` : ""));
+          tBtn.onclick = () => {
+            ui.editingIdx = idx;
+            ui.editDraft = st;
+            ui.autoFocusEdit = true;
+            a.replaceWith(buildCard(it));
+          };
+          const lActs = el("div", "final-line-acts");
+          if (st) {
+            const cpBtn = el("button", "mini-icon-btn", "📋 复制标题");
+            cpBtn.type = "button";
+            cpBtn.title = "仅复制该条纯标题（不含链接与说明）";
+            cpBtn.onclick = async () => {
+              await copyTextToClipboard(st);
+              toast("已复制纯标题");
+            };
+            lActs.append(cpBtn);
+          }
           if (selTitles.length > 1) {
-            const rm = el("button", "rm", "移除");
+            const rm = el("button", "mini-icon-btn danger", "移除");
             rm.type = "button";
             rm.onclick = () => {
               const next = selTitles.filter((_, i) => i !== idx);
               patchItem(it, { selectedTitles: next }, { rerenderCard: true });
             };
-            line.append(rm);
+            lActs.append(rm);
           }
-          sb.append(line);
-        });
-        drawer.append(sb);
-      }
+          line.append(tBtn, lActs);
+          finalBox.append(line);
+        }
+      });
+      drawer.append(finalBox);
 
-      // 候选标题按钮列表
+      // 候选标题卡片（PC >=960px 三列横向对比 + 三色左边条 + 带入改字 + 单拷标题）
       if (cands.length) {
-        const cl = el("div", "cand-list");
+        const colCls = cands.length >= 4 ? " cands-4" : cands.length === 3 ? " cands-3" : cands.length === 2 ? " cands-2" : "";
+        const cl = el("div", "cand-list" + colCls);
         cands.forEach(c => {
           const isPicked = selTitles.includes(c.text);
-          const cb = el("button", "cand-btn" + (isPicked ? " picked" : ""));
-          cb.type = "button";
-          cb.append(el("div", "cand-text", (isPicked ? "● " : "○ ") + c.text));
-          const cm = el("div", "cand-meta");
-          if (isStarredCand(c, cands.length)) cm.append(el("span", "star", `⭐ #${c.rank} ${c.tag}`));
-          else if (isExaggeratedCand(c, cands.length)) cm.append(el("span", "hot", `🔥 #${c.rank} ${c.tag}`));
-          else cm.append(el("span", null, `#${c.rank} ${c.tag}`));
-          cm.append(el("span", null, `${c.chars}字`));
-          (c.badges || []).slice(0, 3).forEach(b => cm.append(el("span", "bdg", b)));
-          cb.append(cm);
-          cb.onclick = () => {
+          const roleCls = candRoleClass(c, cands.length);
+          const card = el("div", "cand-card" + (roleCls ? " " + roleCls : "") + (isPicked ? " picked" : ""));
+
+          const selBtn = el("button", "cand-select-btn");
+          selBtn.type = "button";
+          selBtn.append(el("div", "cand-text", (isPicked ? "● " : "○ ") + c.text));
+          selBtn.onclick = () => {
+            ui.editingIdx = -1;
+            ui.editDraft = null;
             if (ui.multi) {
               const next = isPicked ? selTitles.filter(x => x !== c.text) : [...selTitles, c.text];
               patchItem(it, { selectedTitles: next, selectedSource: `multi:${c.rank}` }, { rerenderCard: true });
@@ -1389,7 +1878,39 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
               patchItem(it, { selectedTitles: [c.text], selectedSource: `pick:${c.rank}` }, { rerenderCard: true });
             }
           };
-          cl.append(cb);
+
+          const foot = el("div", "cand-foot");
+          const cm = el("div", "cand-meta");
+          if (isStarredCand(c, cands.length)) cm.append(el("span", "star", `⭐ #${c.rank} ${c.tag}`));
+          else if (isExaggeratedCand(c, cands.length)) cm.append(el("span", "hot", `🔥 #${c.rank} ${c.tag}`));
+          else cm.append(el("span", null, `#${c.rank} ${c.tag}`));
+          cm.append(el("span", null, `${c.chars}字`));
+          (c.badges || []).slice(0, 2).forEach(b => cm.append(el("span", "bdg", b)));
+
+          const cActs = el("div", "cand-acts");
+          const editC = el("button", "mini-icon-btn", "✎ 改字");
+          editC.type = "button";
+          editC.title = "带入上方编辑框直接改字";
+          editC.onclick = (e) => {
+            e.stopPropagation();
+            ui.editingIdx = 0;
+            ui.editDraft = c.text;
+            ui.autoFocusEdit = true;
+            a.replaceWith(buildCard(it));
+          };
+          const copyC = el("button", "mini-icon-btn", "📋");
+          copyC.type = "button";
+          copyC.title = "仅复制该条纯标题";
+          copyC.onclick = async (e) => {
+            e.stopPropagation();
+            await copyTextToClipboard(c.text);
+            toast(`已复制 #${c.rank} 纯标题`);
+          };
+          cActs.append(editC, copyC);
+          foot.append(cm, cActs);
+
+          card.append(selBtn, foot);
+          cl.append(card);
         });
         drawer.append(cl);
       }
@@ -1489,30 +2010,6 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
         drawer.append(lp);
       }
 
-      // ✎ 微调 / 语音手改框
-      if (ui.edit || !cands.length) {
-        const eb = el("div", "sub-panel edit-box");
-        const ta = el("textarea"); ta.rows = 2;
-        ta.placeholder = "输入或语音改写最终标题…";
-        ta.value = selTitles[0] || (cands[0] ? cands[0].text : "");
-        const cnt = el("span", null, `${ta.value.trim().length} 字`);
-        ta.oninput = () => { cnt.textContent = `${ta.value.trim().length} 字`; };
-        const ef = el("div", "edit-foot");
-        const saveB = el("button", "btn-primary", "✓ 设为定稿");
-        saveB.type = "button"; saveB.style.padding = "5px 12px"; saveB.style.fontSize = "13px";
-        saveB.onclick = () => {
-          const v = ta.value.trim();
-          if (!v) return;
-          const next = ui.multi ? [...selTitles.filter(x => x !== v), v] : [v];
-          ui.edit = false;
-          patchItem(it, { selectedTitles: next, selectedSource: "manual" }, { rerenderCard: true });
-          toast("已保存微调标题");
-        };
-        ef.append(cnt, saveB);
-        eb.append(ta, ef);
-        drawer.append(eb);
-      }
-
       // ↻ 标记换一批（重 Roll）
       if (ui.reroll) {
         const rp = el("div", "sub-panel");
@@ -1541,77 +2038,38 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
         drawer.append(rp);
       }
 
-      // ✍ 写作说明点选胶囊 + 可微调框 + 单条一键复制给写稿 AI（绝不进甲方 .md 导出）
+      // ✍ 瘦身写作说明（默认 1–2 行框 + 复制给写稿AI，11 颗战术胶囊默认收进「+ 胶囊」折叠按钮）
       const bc = getBriefConfig(it);
       const allDirect = getAllDirectUrls(it);
+      const activeSet = new Set(bc.pills.filter(p => p.on).map(p => p.text).concat(bc.customQuick));
       const bbox = el("div", "brief-box");
       const bhd = el("div", "brief-hd");
-      bhd.append(
-        el("span", null, "✍ 写作说明（胶囊按需点加 · 可直接微调 · 仅复制给写稿AI/Bot）"),
-        el("small", null, "不进甲方导出")
+      bhd.append(el("span", null, "✍ 写作说明（不进甲方导出）"));
+
+      const bhdRight = el("div", "brief-hd-right");
+      const pillsToggle = el(
+        "button",
+        "mini-icon-btn",
+        ui.briefPillsOpen ? "收起胶囊" : (activeSet.size ? `+ 胶囊 (${activeSet.size})` : "+ 胶囊")
       );
+      pillsToggle.type = "button";
+      pillsToggle.setAttribute("aria-pressed", String(Boolean(ui.briefPillsOpen)));
+      pillsToggle.onclick = () => { ui.briefPillsOpen = !ui.briefPillsOpen; a.replaceWith(buildCard(it)); };
+      bhdRight.append(pillsToggle);
+      bhd.append(bhdRight);
       bbox.append(bhd);
 
-      const bpRow = el("div", "brief-pills");
-      const activeSet = new Set(bc.pills.filter(p => p.on).map(p => p.text).concat(bc.customQuick));
+      const bRow = el("div", "brief-row");
       const bta = el("textarea", "brief-ta");
       bta.rows = 2;
-      bta.placeholder = "上方战术胶囊按需点加，也可直接打字或语音微调给写稿AI的要求…";
+      bta.placeholder = "点右上「+ 胶囊」快捷添加要求，或直接微调给写稿AI的说明…";
       bta.value = bc.activeText || "";
-
-      const syncPillsToBrief = (changedText, turnedOn) => {
-        if (turnedOn) activeSet.add(changedText); else activeSet.delete(changedText);
-        let cur = bta.value.trim();
-        if (turnedOn) {
-          if (!cur) cur = changedText;
-          else if (!cur.includes(changedText)) cur = cur.replace(/[。，,；;]+$/, "") + "，" + changedText;
-        } else {
-          cur = cur
-            .replace(new RegExp(`[，,；;、]?${changedText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[。，,；;]?`, "g"), "，")
-            .replace(/^[，,；;]+|[，,；;]+$/g, "")
-            .replace(/[，,]{2,}/g, "，");
-        }
-        bta.value = cur;
-        patchItem(it, { writingBrief: cur, briefPills: [...activeSet] });
-      };
-
-      bc.pills.forEach(pill => {
-        const pb = el("button", "bpill", pill.text);
-        pb.type = "button";
-        pb.setAttribute("aria-pressed", String(activeSet.has(pill.text)));
-        pb.onclick = () => {
-          const nextOn = !activeSet.has(pill.text);
-          pb.setAttribute("aria-pressed", String(nextOn));
-          syncPillsToBrief(pill.text, nextOn);
-        };
-        bpRow.append(pb);
-      });
-      QUICK_BRIEF_PILLS.filter(q => !bc.pills.some(p => p.text === q)).forEach(q => {
-        const qb = el("button", "bpill quick", "+ " + q);
-        qb.type = "button";
-        qb.setAttribute("aria-pressed", String(activeSet.has(q)));
-        qb.onclick = () => {
-          const nextOn = !activeSet.has(q);
-          qb.setAttribute("aria-pressed", String(nextOn));
-          qb.textContent = nextOn ? q : "+ " + q;
-          syncPillsToBrief(q, nextOn);
-        };
-        if (activeSet.has(q)) qb.textContent = q;
-        bpRow.append(qb);
-      });
-      bbox.append(bpRow);
-
       bta.onchange = () => patchItem(it, { writingBrief: bta.value.trim(), briefPills: [...activeSet] });
-      bbox.append(bta);
 
-      const copyAiBtn = el(
-        "button",
-        "copy-ai-btn",
-        `📋 一键复制给写稿 AI（标题 + ${allDirect.length} 条全直链 + 写作说明）`
-      );
+      const copyAiBtn = el("button", "copy-ai-mini", `📋 复制给AI(${allDirect.length}链)`);
       copyAiBtn.type = "button";
+      copyAiBtn.title = "一键复制：定稿标题 + 全部原站直链 + 写作说明";
       copyAiBtn.onclick = async () => {
-        // Ensure latest unsaved textarea edits are saved & included
         const curVal = bta.value.trim();
         if (curVal !== (it.writingBrief || "").trim()) {
           patchItem(it, { writingBrief: curVal, briefPills: [...activeSet] });
@@ -1620,11 +2078,57 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
         await copyTextToClipboard(payload.text);
         toast(`已复制：${payload.titleCount}条标题 + ${payload.urlCount}条直链${payload.hasBrief ? " + 写作说明" : ""}`);
       };
-      bbox.append(copyAiBtn);
+      bRow.append(bta, copyAiBtn);
+      bbox.append(bRow);
+
+      if (ui.briefPillsOpen) {
+        const bpRow = el("div", "brief-pills");
+        const syncPillsToBrief = (changedText, turnedOn) => {
+          if (turnedOn) activeSet.add(changedText); else activeSet.delete(changedText);
+          let cur = bta.value.trim();
+          if (turnedOn) {
+            if (!cur) cur = changedText;
+            else if (!cur.includes(changedText)) cur = cur.replace(/[。，,；;]+$/, "") + "，" + changedText;
+          } else {
+            cur = cur
+              .replace(new RegExp(`[，,；;、]?${changedText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[。，,；;]?`, "g"), "，")
+              .replace(/^[，,；;]+|[，,；;]+$/g, "")
+              .replace(/[，,]{2,}/g, "，");
+          }
+          bta.value = cur;
+          patchItem(it, { writingBrief: cur, briefPills: [...activeSet] });
+        };
+
+        bc.pills.forEach(pill => {
+          const pb = el("button", "bpill", pill.text);
+          pb.type = "button";
+          pb.setAttribute("aria-pressed", String(activeSet.has(pill.text)));
+          pb.onclick = () => {
+            const nextOn = !activeSet.has(pill.text);
+            pb.setAttribute("aria-pressed", String(nextOn));
+            syncPillsToBrief(pill.text, nextOn);
+          };
+          bpRow.append(pb);
+        });
+        QUICK_BRIEF_PILLS.filter(q => !bc.pills.some(p => p.text === q)).forEach(q => {
+          const qb = el("button", "bpill quick", "+ " + q);
+          qb.type = "button";
+          qb.setAttribute("aria-pressed", String(activeSet.has(q)));
+          qb.onclick = () => {
+            const nextOn = !activeSet.has(q);
+            qb.setAttribute("aria-pressed", String(nextOn));
+            qb.textContent = nextOn ? q : "+ " + q;
+            syncPillsToBrief(q, nextOn);
+          };
+          if (activeSet.has(q)) qb.textContent = q;
+          bpRow.append(qb);
+        });
+        bbox.append(bpRow);
+      }
       drawer.append(bbox);
 
-      // 📝 可选手写备注（默认不进甲方导出）
-      if (ui.note) {
+      // 📝 可选手写备注（默认收进 ⋯，但若已有 clientNote 自动外显绝不隐藏已有数据）
+      if (ui.note || hasNoteVal) {
         const np = el("div", "sub-panel edit-box");
         const nta = el("textarea"); nta.rows = 2;
         nta.style.fontFamily = "var(--sans)"; nta.style.fontSize = "13.5px";
@@ -1653,6 +2157,33 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     });
   }
 
+  function getUnconfirmedAutoItems() {
+    const autoUse = state.items.filter(i => itemPool(i) === "auto" && i.pick === "use" && i.writeQueue !== "backup");
+    if (!autoUse.length) return [];
+    const doc = state.day && state.dayDocs[state.day];
+    const ready = Boolean(doc && doc.autoPool && doc.autoPool.readyToDispatch);
+    if (!ready) return autoUse;
+    return autoUse.filter(i => !i.dispatchStatus);
+  }
+
+  function confirmAutoPoolNow() {
+    const day = state.day; if (!day || !state.dayDocs[day]) return 0;
+    const now = new Date().toISOString();
+    const dm = getDirty(day);
+    const autoItems = state.items.filter(i => itemPool(i) === "auto");
+    let cnt = 0;
+    autoItems.filter(i => i.pick === "use" && i.writeQueue !== "backup" && !i.dispatchStatus).forEach(it => {
+      it.dispatchStatus = "ready";
+      dm[it.id] = Object.assign({}, dm[it.id] || {}, { pick: "use", dispatchStatus: "ready", pickedAt: it.pickedAt || now });
+      cnt++;
+    });
+    saveDirty(day);
+    const meta = Object.assign({}, state.dayDocs[day].autoPool || {}, { count: autoItems.length, readyToDispatch: true, confirmedAt: now });
+    state.dayDocs[day].autoPool = meta; setDirtyMetaKey(day, "autoPool", meta);
+    renderAutoBar(); renderList(); flushDay(day);
+    return cnt;
+  }
+
   function renderPools() {
     const box = $("#pools");
     if (!hasMultiPool()) { box.hidden = true; return; }
@@ -1669,20 +2200,107 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       const b = el("button", "pool-tab" + (t.cls ? " " + t.cls : ""));
       b.type = "button"; b.setAttribute("aria-pressed", String(state.pool === t.key));
       b.append(t.label, el("span", "cnt", String(t.cnt)));
-      b.onclick = () => { state.pool = t.key; state.userPickedPool = true; renderAll(); };
+      b.onclick = () => {
+        const prevPool = state.pool;
+        state.pool = t.key; state.userPickedPool = true;
+        state.dirFilter = "all";
+        state.pinnedPendingIds.clear();
+        renderAll();
+        if (prevPool === "auto" && t.key !== "auto") {
+          const unconf = getUnconfirmedAutoItems();
+          if (unconf.length) toast(`提示：自动池还有 ${unconf.length} 条未确认交给 Bot（导出弹窗可一键合并确认）`);
+        }
+      };
       box.append(b);
     });
   }
 
+  function renderTitleCmdBar() {
+    const bar = $("#title-cmd-bar");
+    if (!bar || !state.day) { if (bar) bar.hidden = true; return; }
+    const rerollItems = state.items.filter(i => i.pick !== "skip" && i.rerollReq && i.rerollReq.requestedAt);
+    const missingPicked = state.items.filter(i => i.pick === "use" && getCandidates(i).length === 0);
+    if (!rerollItems.length && !missingPicked.length) { bar.hidden = true; return; }
+    bar.hidden = false;
+    const bits = [];
+    if (rerollItems.length) bits.push(`↻ 待重算 ${rerollItems.length} 条`);
+    if (missingPicked.length) bits.push(`待补标题 ${missingPicked.length} 条`);
+    $("#title-cmd-info").textContent = bits.join(" · ");
+    const btns = $("#title-cmd-btns");
+    btns.textContent = "";
+    if (rerollItems.length) {
+      const b1 = el("button", null, "📋 复制 --only-reroll 指令");
+      b1.type = "button";
+      b1.onclick = async () => {
+        const cmd = `python -X utf8 scripts/prepare_title_batches.py --date ${state.day} --only-reroll`;
+        await copyTextToClipboard(cmd);
+        toast("已复制 --only-reroll 补算指令");
+      };
+      btns.append(b1);
+    }
+    if (missingPicked.length) {
+      const b2 = el("button", null, "📋 复制 --only-picked 指令");
+      b2.type = "button";
+      b2.onclick = async () => {
+        const cmd = `python -X utf8 scripts/prepare_title_batches.py --date ${state.day} --only-picked`;
+        await copyTextToClipboard(cmd);
+        toast("已复制 --only-picked 补算指令");
+      };
+      btns.append(b2);
+    }
+  }
+
   function renderTopPickBar() {
     const bar = $("#top-pick-bar");
-    const mItems = state.items.filter(i => itemPool(i) === "manual");
-    const tops = mItems.filter(i => i.titlePack && i.titlePack.topPick);
-    const unpickedTops = tops.filter(i => !i.pick);
-    if (state.pool !== "manual" || !tops.length || !unpickedTops.length) { bar.hidden = true; return; }
+    const pi = currentPoolItems();
+    const tops = pi.filter(i => (i.titlePack && i.titlePack.topPick) || i.priorityTier === "T0");
+    if (!tops.length) { bar.hidden = true; return; }
     bar.hidden = false;
-    $("#tp-bar-title").textContent = `⭐ AI 预选推荐 ${tops.length} 条（还有 ${unpickedTops.length} 条未批）`;
-    $("#btn-apply-top").textContent = `一键预选 ${unpickedTops.length} 条`;
+    $("#tp-bar-title").textContent = state.preferTopSort
+      ? `⭐ 已开启「推荐优先排序」（${tops.length} 条 AI 荐 / T0 置顶）`
+      : `⭐ 有 ${tops.length} 条 AI 荐 / T0 硬菜`;
+    $("#tp-bar-sub").textContent = "仅调整浏览顺位，绝不批量自动标记采用";
+    $("#btn-apply-top").textContent = state.preferTopSort ? "恢复原顺位" : "⭐ 推荐优先排序";
+  }
+
+  function renderViewTools() {
+    const sel = $("#dir-filter");
+    if (sel) {
+      const pi = currentPoolItems();
+      const counts = {};
+      pi.forEach(i => {
+        const d = String(i.dir || "").trim();
+        if (d) counts[d] = (counts[d] || 0) + 1;
+      });
+      const dirs = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, "zh-CN"));
+      if (state.dirFilter !== "all" && !counts[state.dirFilter]) state.dirFilter = "all";
+      sel.textContent = "";
+      const optAll = el("option", null, `全部板块 (${pi.length})`);
+      optAll.value = "all";
+      sel.append(optAll);
+      dirs.forEach(d => {
+        const o = el("option", null, `${d} (${counts[d]})`);
+        o.value = d;
+        sel.append(o);
+      });
+      sel.value = state.dirFilter;
+      sel.classList.toggle("active", state.dirFilter !== "all");
+    }
+    const fBtn = $("#btn-fold-clusters");
+    if (fBtn) {
+      fBtn.setAttribute("aria-pressed", String(state.foldClusters));
+      fBtn.classList.toggle("toggle-on", state.foldClusters);
+    }
+    const pBtn = $("#btn-prefer-top");
+    if (pBtn) {
+      pBtn.setAttribute("aria-pressed", String(state.preferTopSort));
+      pBtn.classList.toggle("toggle-on", state.preferTopSort);
+    }
+    const aBtn = $("#btn-auto-scroll");
+    if (aBtn) {
+      aBtn.setAttribute("aria-pressed", String(state.autoScroll));
+      aBtn.classList.toggle("toggle-on", state.autoScroll);
+    }
   }
 
   function renderLockBar() {
@@ -1721,12 +2339,12 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       lockBtn.textContent = (pendingNew > 0 || qd.writeCount !== baseCnt)
         ? `✓ 已锁定 ${baseCnt} 篇（点此更新→${qd.writeCount}篇）`
         : `✓ 已锁定 ${qd.writeCount} 篇（点此更新）`;
-      dockBtn.textContent = `✓ 已锁定 ${qd.writeCount}篇`;
+      dockBtn.textContent = `✓ 已锁 ${qd.writeCount}`;
     } else {
       titleEl.textContent = `今日开写 ${qd.writeCount} 篇` + (qd.backupCount ? ` · 备选暂存 ${qd.backupCount} 篇` : "");
       subEl.textContent = "在「已采用」里点选「今日开写 / 备选暂存」即时重排 #01~#N，锁定后立即存盘防漂移";
       lockBtn.textContent = `🔒 锁定今日开写 (${qd.writeCount}篇)`;
-      dockBtn.textContent = `🔒 锁定开写 (${qd.writeCount}篇)`;
+      dockBtn.textContent = `🔒 锁号 (${qd.writeCount})`;
     }
     lockBtn.disabled = qd.writeCount === 0;
     dockBtn.disabled = qd.writeCount === 0;
@@ -1738,10 +2356,10 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     if (!hasAutoPool() || state.pool !== "auto") { bar.hidden = true; return; }
     bar.hidden = false;
     const autoItems = state.items.filter(i => itemPool(i) === "auto");
-    const useItems = autoItems.filter(i => i.pick === "use");
+    const useItems = autoItems.filter(i => i.pick === "use" && i.writeQueue !== "backup");
     const readyOrWait = useItems.filter(i => !i.dispatchStatus || i.dispatchStatus === "ready");
     const info = $("#auto-bar-info"); info.textContent = "";
-    info.append(`自动池 · 已采用 ${useItems.length} 条（待派发 ${readyOrWait.length}）`);
+    info.append(`自动池 · 今日开写 ${useItems.length} 条（待派发 ${readyOrWait.length}）`);
     info.append(el("small", null, "点「采用」后点击右侧按钮交给写稿 Bot"));
     const btn = $("#btn-confirm-auto");
     btn.disabled = readyOrWait.length === 0;
@@ -1766,7 +2384,19 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     const box = $("#filters");
     const poolItems = currentPoolItems();
     const kinds = new Set(poolItems.map(i => i.kind).filter(Boolean));
-    const opts = [{ key: "all", label: "全部" }, { key: "pending", label: "待批" }, { key: "use", label: "已采用" }];
+    const skipCnt = poolItems.filter(i => i.pick === "skip").length;
+    const bkCnt = poolItems.filter(isBackupItem).length;
+    const needTitleCnt = poolItems.filter(i => i.pick !== "skip" && ((i.rerollReq && i.rerollReq.requestedAt) || getCandidates(i).length === 0)).length;
+
+    const opts = [
+      { key: "all", label: "全部" },
+      { key: "pending", label: "待批" },
+      { key: "hide_skip", label: skipCnt ? `隐藏已弃(-${skipCnt})` : "隐藏已弃" },
+      { key: "use", label: "已采用" },
+      { key: "backup", label: bkCnt ? `备选(${bkCnt})` : "备选" },
+      { key: "skip", label: skipCnt ? `已弃(${skipCnt})` : "已弃" },
+      { key: "need_title", label: needTitleCnt ? `待补标题(${needTitleCnt})` : "待补标题" },
+    ];
     if (poolItems.some(i => i.mustWrite || i.grade === "A")) opts.push({ key: "must", label: "★必写" });
     if (poolItems.some(i => i.priorityTier === "T0")) opts.push({ key: "t0", label: "🔥T0" });
     if (poolItems.some(i => i.publishToday === true)) opts.push({ key: "today", label: "⚡当日" });
@@ -1782,7 +2412,12 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     opts.forEach(o => {
       const b = el("button", "chip", o.label);
       b.type = "button"; b.setAttribute("aria-pressed", String(state.filter === o.key));
-      b.onclick = () => { state.filter = o.key; renderFilters(); renderList(); };
+      b.onclick = () => {
+        state.filter = o.key;
+        state.pinnedPendingIds.clear();
+        renderFilters();
+        renderList();
+      };
       box.append(b);
     });
   }
@@ -1808,6 +2443,16 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     const dockUse = (state.pool === "auto" || state.pool === "self" || state.pool === "all") ? writeCnt : manualWrite;
     $("#dock-cnt").textContent = String(dockUse);
     $("#dock-rem").textContent = `剩 ${rem}`;
+    const nextBtn = $("#btn-next-pending");
+    if (nextBtn) nextBtn.disabled = rem === 0;
+  }
+
+  function pickClusterRepresentative(items) {
+    return items.slice().sort((a, b) => {
+      const sa = (a.pick === "use" ? 8 : 0) + (a.titlePack && a.titlePack.topPick ? 4 : 0) + (a.priorityTier === "T0" ? 2 : 0) + (a.pick !== "skip" ? 1 : 0);
+      const sb = (b.pick === "use" ? 8 : 0) + (b.titlePack && b.titlePack.topPick ? 4 : 0) + (b.priorityTier === "T0" ? 2 : 0) + (b.pick !== "skip" ? 1 : 0);
+      return sb - sa || (a.order || 0) - (b.order || 0);
+    })[0];
   }
 
   function renderList() {
@@ -1817,9 +2462,14 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     const qd = computeQueueDisplay(pi);
     const f = state.filter;
     let shown = pi.filter(i => {
+      if (state.dirFilter !== "all" && String(i.dir || "").trim() !== state.dirFilter) return false;
       if (f === "all") return true;
-      if (f === "pending") return !i.pick;
+      if (f === "pending") return !i.pick || state.pinnedPendingIds.has(i.id);
+      if (f === "hide_skip") return i.pick !== "skip";
       if (f === "use") return i.pick === "use";
+      if (f === "backup") return isBackupItem(i);
+      if (f === "skip") return i.pick === "skip";
+      if (f === "need_title") return i.pick !== "skip" && ((i.rerollReq && i.rerollReq.requestedAt) || getCandidates(i).length === 0);
       if (f === "must") return Boolean(i.mustWrite || i.grade === "A");
       if (f === "t0") return i.priorityTier === "T0";
       if (f === "today") return i.publishToday === true;
@@ -1830,6 +2480,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       if (f === "reroll") return i.pick !== "skip" && Boolean(i.rerollReq && i.rerollReq.requestedAt);
       return i.kind === f;
     });
+
     if (f === "use") {
       shown = shown.slice().sort((a, b) => {
         const qa = qd.map[a.id], qb = qd.map[b.id];
@@ -1840,7 +2491,14 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
         const sb = qb ? qb.seq : 99999;
         return sa - sb || (a.order || 0) - (b.order || 0);
       });
+    } else if (state.preferTopSort) {
+      shown = shown.slice().sort((a, b) => {
+        const sa = (a.titlePack && a.titlePack.topPick ? 2 : 0) + (a.priorityTier === "T0" ? 1 : 0);
+        const sb = (b.titlePack && b.titlePack.topPick ? 2 : 0) + (b.priorityTier === "T0" ? 1 : 0);
+        return sb - sa || (a.order || 0) - (b.order || 0);
+      });
     }
+
     list.textContent = "";
     if (!shown.length) {
       const e = el("div", "empty");
@@ -1852,21 +2510,85 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
         e.append(el("p", null, "该历史日期为早期单池归档，请切换「手动」栏查看。"));
       } else {
         e.append(el("h2", null, f === "pending" ? "🎉 这一池全部批完了！" : "这个筛选下没有条目"));
-        if (f === "pending") e.append(el("p", null, "点底部红色「导出甲方 .md」即可一键排好序下载。"));
+        if (f === "pending") e.append(el("p", null, "点底部红色「导出」即可一键排好序下载。"));
       }
       list.append(e);
       return;
     }
-    shown.forEach(it => list.append(buildCard(it, qd.map)));
+
+    if (state.foldClusters) {
+      const clusterMap = new Map();
+      shown.forEach(it => {
+        const ck = getClusterKey(it);
+        if (!ck) return;
+        if (!clusterMap.has(ck)) clusterMap.set(ck, []);
+        clusterMap.get(ck).push(it);
+      });
+      const renderedClusters = new Set();
+      shown.forEach(it => {
+        const ck = getClusterKey(it);
+        const group = ck ? clusterMap.get(ck) : null;
+        if (!group || group.length < 2) {
+          const card = buildCard(it, qd.map);
+          if (state.focusedId === it.id) card.classList.add("kb-focus");
+          list.append(card);
+          return;
+        }
+        if (renderedClusters.has(ck)) return;
+        renderedClusters.add(ck);
+        if (state.expandedClusters.has(ck)) {
+          const ghd = el("div", "cluster-group-hd");
+          ghd.append(el("span", null, `🔗 同簇「${ck}」共 ${group.length} 条（展开对比）`));
+          const foldBtn = el("button", null, "收起同簇");
+          foldBtn.type = "button";
+          foldBtn.onclick = () => { state.expandedClusters.delete(ck); renderList(); };
+          ghd.append(foldBtn);
+          list.append(ghd);
+          group.forEach(git => {
+            const card = buildCard(git, qd.map);
+            if (state.focusedId === git.id) card.classList.add("kb-focus");
+            list.append(card);
+          });
+        } else {
+          const rep = pickClusterRepresentative(group);
+          const card = buildCard(rep, qd.map);
+          if (state.focusedId === rep.id) card.classList.add("kb-focus");
+          const bar = el("div", "cluster-bar");
+          const pickedInGroup = group.filter(x => x.pick === "use").length;
+          bar.append(el("span", null, `🔗 同簇「${ck}」共 ${group.length} 条` + (pickedInGroup ? `（已采 ${pickedInGroup}）` : "")));
+          const expBtn = el("button", null, `展开全簇 (${group.length}条)`);
+          expBtn.type = "button";
+          expBtn.onclick = () => { state.expandedClusters.add(ck); renderList(); };
+          bar.append(expBtn);
+          card.append(bar);
+          list.append(card);
+        }
+      });
+      return;
+    }
+
+    shown.forEach(it => {
+      const card = buildCard(it, qd.map);
+      if (state.focusedId === it.id) card.classList.add("kb-focus");
+      list.append(card);
+    });
   }
 
   function renderAll() {
-    renderPools(); renderTopPickBar(); renderLockBar(); renderAutoBar(); renderSelfBar(); renderFilters(); renderTally(); renderList();
+    renderPools(); renderTitleCmdBar(); renderTopPickBar(); renderLockBar(); renderAutoBar(); renderSelfBar(); renderFilters(); renderViewTools(); renderTally(); renderSyncIndicator(); renderList();
   }
 
   async function selectDay(id, force = false) {
     if (!id) return;
-    state.day = id; renderDays();
+    if (state.day && state.day !== id && hasPending(state.day)) {
+      await ensureFlushedBeforeNav(state.day);
+    }
+    state.day = id;
+    state.dirFilter = "all";
+    state.pinnedPendingIds.clear();
+    state.expandedClusters.clear();
+    state.focusedId = "";
+    renderDays();
     if (!force && state.dayDocs[id]) { state.items = state.dayDocs[id].items || []; renderAll(); return; }
     status(`正在加载 ${id}…`);
     try {
@@ -1975,6 +2697,30 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     return { picked, lines, num, redirCnt, noUrlCnt, fallbackCnt, pool };
   }
 
+  function buildPutinHandoffText(pool) {
+    const day = state.day || "";
+    const writes = getExportPicked(pool, false);
+    const wl = getDayWriteLock(day);
+    const lockedCount = writes.filter(it => validDailySeq(it) !== null).length;
+    const isLocked = Boolean(wl && wl.lockedAt && lockedCount > 0);
+    const lockTag = isLocked ? `已锁定（${String(wl.lockedAt).slice(11, 16)}）` : "未锁定（临时顺位）";
+    const poolLabel = { manual: "手动池", auto: "自动池", self: "自用池", all: "全池" }[pool] || pool;
+    const lines = [
+      `Putin 接手今日开写清单 · ${day}（${poolLabel}｜共 ${writes.length} 篇｜${lockTag}）`,
+      `核对命令：python -X utf8 scripts/export_locked.py --date ${day} --pool ${pool} --pull --json`,
+      `索引快照：data/exports/${day}_export_index.json`,
+      "",
+    ];
+    writes.forEach((it, idx) => {
+      const ds = validDailySeq(it);
+      const seqNum = String(ds || (idx + 1)).padStart(2, "0");
+      const lockMark = ds !== null ? "锁" : "临";
+      const t = resolveFinalTitles(it)[0] || it.title || "";
+      lines.push(`#${seqNum}[${lockMark}|${it.id}] ${t}`);
+    });
+    return lines.join("\n");
+  }
+
   function persistExportOrder(picked) {
     const dm = getDirty(state.day);
     const hasLockedSeq = picked.some(it => isWriteItem(it) && validDailySeq(it) !== null);
@@ -2005,14 +2751,49 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       setDirtyMetaKey(state.day, "writeLock", nextLock);
     }
     saveDirty(state.day);
-    renderList();
+    refreshSeqBadgesInDom();
     renderLockBar();
     scheduleFlush(state.day);
   }
 
   function renderExportModal() {
-    const { picked, lines, num, redirCnt, noUrlCnt, fallbackCnt } = buildExportLines();
+    const { picked, lines, num, redirCnt, noUrlCnt, fallbackCnt, pool } = buildExportLines();
     const incBackup = Boolean($("#opt-inc-backup") && $("#opt-inc-backup").checked);
+
+    // 1. 顶部锁号健康条
+    const writesInPool = getExportPicked(pool, false);
+    const wl = getDayWriteLock();
+    const lockedCnt = writesInPool.filter(i => validDailySeq(i) !== null).length;
+    const isLocked = Boolean(wl && wl.lockedAt && lockedCnt > 0 && lockedCnt === writesInPool.length);
+    const lockBox = $("#exp-lock-health");
+    const lockStatus = $("#exp-lock-status");
+    if (lockBox && lockStatus) {
+      lockBox.classList.toggle("locked", isLocked);
+      if (isLocked) {
+        lockStatus.textContent = `🔒 已锁定今日开写 #01~#${String(lockedCnt).padStart(2, "0")}（${String(wl.lockedAt).slice(11, 16)}）`;
+      } else if (writesInPool.length) {
+        lockStatus.textContent = lockedCnt > 0
+          ? `⚠ 已锁 ${lockedCnt} 篇，尚有 ${writesInPool.length - lockedCnt} 篇待顺延锁号`
+          : `⚠ 今日开写 ${writesInPool.length} 篇尚未锁号，勾选右侧将在导出时自动锁上`;
+      } else {
+        lockStatus.textContent = "暂无待锁定的今日开写条目";
+      }
+    }
+
+    // 2. 自动池未确认合并提醒
+    const autoRem = $("#exp-auto-remind");
+    const unconfAuto = getUnconfirmedAutoItems();
+    if (autoRem) {
+      if (unconfAuto.length) {
+        autoRem.hidden = false;
+        $("#exp-auto-remind-txt").textContent = `自动池有 ${unconfAuto.length} 篇已采用尚未确认交给 Bot`;
+        $("#btn-exp-confirm-auto").textContent = `一键确认自动池 (${unconfAuto.length}篇)`;
+      } else {
+        autoRem.hidden = true;
+      }
+    }
+
+    // 3. 链接健康条
     const hh = $("#exp-health");
     if (!picked.length) {
       hh.className = "exp-health warn";
@@ -2025,6 +2806,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       hh.textContent = `✓ 共 ${num} 条（${incBackup ? "含备选暂存" : "仅今日开写"}），全部为原站直链 · 零 AI 写作说明` + (fallbackCnt ? `（${fallbackCnt} 条暂用默认标题）` : "");
     }
 
+    // 4. 一站式压单与调序列表（↑ / ↓ / ⤒ + 暂存/开写即时切换）
     const ol = $("#order-list"); ol.textContent = "";
     picked.forEach((it, idx) => {
       const row = el("div", "order-row");
@@ -2037,6 +2819,19 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       info.append(el("div", "ou" + (bu.isRedir || !bu.url ? " bad" : ""), bu.url ? (bu.isRedir ? "⚠ 跳转链 " + shortHost(bu.url) : shortHost(bu.url)) : "⚠ 缺少链接"));
       row.append(info);
       const btns = el("div", "order-btns");
+      const qToggle = el("button", "q-toggle " + (isBk ? "to-wr" : "to-bk"), isBk ? "开写" : "暂存");
+      qToggle.type = "button";
+      qToggle.title = isBk ? "切回今日开写" : "暂移到备选暂存（即时压单）";
+      qToggle.onclick = () => {
+        if (isBk) {
+          patchItem(it, { writeQueue: "write" }, { rerenderCard: true, refreshSeq: true });
+          toast("已切回今日开写");
+        } else {
+          patchItem(it, { writeQueue: "backup", dailySeq: null }, { rerenderCard: true, refreshSeq: true });
+          toast("已移入备选暂存（勾选「包含备选暂存」可恢复）");
+        }
+        renderExportModal();
+      };
       const mv = (toIdx) => {
         const arr = [...picked];
         const [moved] = arr.splice(idx, 1);
@@ -2047,7 +2842,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       const bUp = el("button", null, "↑"); bUp.type = "button"; bUp.disabled = idx === 0; bUp.onclick = () => mv(idx - 1);
       const bDn = el("button", null, "↓"); bDn.type = "button"; bDn.disabled = idx === picked.length - 1; bDn.onclick = () => mv(idx + 1);
       const bTop = el("button", null, "⤒"); bTop.type = "button"; bTop.title = "置顶"; bTop.disabled = idx === 0; bTop.onclick = () => mv(0);
-      btns.append(bUp, bDn, bTop);
+      btns.append(qToggle, bUp, bDn, bTop);
       row.append(btns);
       ol.append(row);
     });
@@ -2114,12 +2909,16 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
   }
 
   // 事件绑定
-  function lockTodayWrite() {
+  function lockTodayWrite({ silent = false, targetPool = null } = {}) {
     const day = state.day;
-    if (!day || !state.dayDocs[day]) return;
-    const pi = currentPoolItems();
+    if (!day || !state.dayDocs[day]) return false;
+    const scopePool = targetPool || state.pool;
+    const pi = scopePool === "all" ? state.items : state.items.filter(i => itemPool(i) === scopePool);
     const writeItems = pi.filter(isWriteItem);
-    if (!writeItems.length) { toast("当前没有「今日开写」条目"); return; }
+    if (!writeItems.length) {
+      if (!silent) toast("当前没有「今日开写」条目");
+      return false;
+    }
 
     const dm = getDirty(day);
     const now = new Date().toISOString();
@@ -2127,7 +2926,6 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     let addedCount = 0;
 
     if (prevLock) {
-      // 防漂移追加语义：保留已锁条目的原 dailySeq，新补条目顺延追加
       let maxSeq = 0;
       const locked = [];
       const added = [];
@@ -2155,7 +2953,6 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
         }
       });
     } else {
-      // 首次锁定：按当前展示顺序分配 dailySeq = 1..N
       const sorted = writeItems.slice().sort(fallbackSeqCmp);
       sorted.forEach((it, idx) => {
         const seq = idx + 1;
@@ -2165,7 +2962,6 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
       });
     }
 
-    // 清理当前范围内非「今日开写」条目的残留 dailySeq
     pi.forEach(it => {
       if (!isWriteItem(it) && validDailySeq(it) !== null) {
         delete it.dailySeq;
@@ -2174,7 +2970,7 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     });
 
     const finalOrdered = writeItems.slice().sort((a, b) => (validDailySeq(a) || 99999) - (validDailySeq(b) || 99999) || fallbackSeqCmp(a, b));
-    const lockPool = hasMultiPool() ? state.pool : "manual";
+    const lockPool = hasMultiPool() ? scopePool : "manual";
     const newLock = {
       lockedAt: now,
       pool: lockPool,
@@ -2185,11 +2981,29 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     saveDirty(day);
     setDirtyMetaKey(day, "writeLock", newLock);
 
-    renderAll();
+    refreshSeqBadgesInDom();
+    renderLockBar();
+    renderSyncIndicator();
     flushDay(day);
-    toast(prevLock
-      ? (addedCount ? `已更新锁定：共 ${finalOrdered.length} 篇（顺延新增 +${addedCount} 篇，原序号未漂移）` : `已更新锁定：共 ${finalOrdered.length} 篇`)
-      : `已锁定今日开写 ${finalOrdered.length} 篇（#01 ~ #${String(finalOrdered.length).padStart(2, "0")}）`);
+    if (!silent) {
+      toast(prevLock
+        ? (addedCount ? `已更新锁定：共 ${finalOrdered.length} 篇（顺延新增 +${addedCount} 篇，原序号未漂移）` : `已更新锁定：共 ${finalOrdered.length} 篇`)
+        : `已锁定今日开写 ${finalOrdered.length} 篇（#01 ~ #${String(finalOrdered.length).padStart(2, "0")}）`);
+    }
+    return true;
+  }
+
+  function maybeAutoLockOnExport(pool) {
+    const chk = $("#opt-auto-lock");
+    if (!chk || !chk.checked) return false;
+    const writes = getExportPicked(pool, false);
+    if (!writes.length) return false;
+    const wl = getDayWriteLock();
+    const allLocked = Boolean(wl && wl.lockedAt && writes.every(i => validDailySeq(i) !== null));
+    if (allLocked) return false;
+    const locked = lockTodayWrite({ silent: true, targetPool: pool });
+    if (locked) renderExportModal();
+    return locked;
   }
 
   function renumberTodayWrite() {
@@ -2218,8 +3032,8 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     toast(`已清空旧锁定号并重排为 #01~#${String(writeItems.length).padStart(2, "0")}，可随时重新锁定`);
   }
 
-  $("#btn-lock-write").onclick = lockTodayWrite;
-  $("#btn-dock-lock").onclick = lockTodayWrite;
+  $("#btn-lock-write").onclick = () => lockTodayWrite();
+  $("#btn-dock-lock").onclick = () => lockTodayWrite();
   $("#btn-renumber-write").onclick = renumberTodayWrite;
 
   $("#btn-open-export").onclick = () => {
@@ -2237,65 +3051,92 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     inp.onchange = renderExportModal;
   });
 
+  $("#btn-exp-confirm-auto").onclick = () => {
+    const n = confirmAutoPoolNow();
+    renderExportModal();
+    toast(n ? `已确认自动池 ${n} 篇交给 Bot` : "已同步确认自动池状态");
+  };
+
   $("#btn-dl-md").onclick = () => {
     const { lines, pool } = buildExportLines();
     if (!lines.length) { toast("没有可导出的已选条目"); return; }
+    const didLock = maybeAutoLockOnExport(pool);
+    const outLines = didLock ? buildExportLines().lines : lines;
     const suffix = pool === "manual" ? "" : `_${pool}`;
     const fn = `选题 ${shortDateTag(state.day)}${suffix}.md`;
-    triggerDownload(new Blob([lines.join("\n") + "\n"], { type: "text/markdown;charset=utf-8" }), fn);
-    toast(`已下载 ${fn}`);
+    triggerDownload(new Blob([outLines.join("\n") + "\n"], { type: "text/markdown;charset=utf-8" }), fn);
+    toast(didLock ? `已自动锁号并下载 ${fn}` : `已下载 ${fn}`);
   };
   $("#btn-dl-docx").onclick = () => {
     const { lines, pool } = buildExportLines();
     if (!lines.length) { toast("没有可导出的已选条目"); return; }
+    const didLock = maybeAutoLockOnExport(pool);
+    const outLines = didLock ? buildExportLines().lines : lines;
     const suffix = pool === "manual" ? "" : `_${pool}`;
     const fn = `选题 ${shortDateTag(state.day)}${suffix}.docx`;
-    triggerDownload(buildMinimalDocxBlob(lines), fn);
-    toast(`已下载 ${fn}`);
+    triggerDownload(buildMinimalDocxBlob(outLines), fn);
+    toast(didLock ? `已自动锁号并下载 ${fn}` : `已下载 ${fn}`);
   };
   $("#btn-copy-md").onclick = async () => {
+    const { lines, pool } = buildExportLines();
+    if (!lines.length) { toast("没有可复制的内容"); return; }
+    const didLock = maybeAutoLockOnExport(pool);
     const txt = $("#exp-preview").value;
-    if (!txt.trim()) { toast("没有可复制的内容"); return; }
-    try { await navigator.clipboard.writeText(txt); toast("已复制纯净清单，直接粘贴即可"); }
-    catch (_) { const pv = $("#exp-preview"); pv.select(); document.execCommand("copy"); toast("已复制纯净清单"); }
+    await copyTextToClipboard(txt);
+    toast(didLock ? "已自动锁号并复制纯净清单" : "已复制纯净清单，直接粘贴即可");
+  };
+  $("#btn-copy-putin").onclick = async () => {
+    const pool = document.querySelector('input[name="exp-pool"]:checked')?.value || "manual";
+    const writes = getExportPicked(pool, false);
+    if (!writes.length) { toast("当前池没有今日开写条目"); return; }
+    const didLock = maybeAutoLockOnExport(pool);
+    const handoff = buildPutinHandoffText(pool);
+    await copyTextToClipboard(handoff);
+    toast(didLock ? `已自动锁号并复制 Putin 接手指令（${writes.length}篇）` : `已复制 Putin 接手指令（${writes.length}篇）`);
   };
 
-  $("#btn-apply-top").onclick = () => {
-    const day = state.day; if (!day) return;
-    const dm = getDirty(day);
-    const now = new Date().toISOString();
-    let cnt = 0;
-    state.items.forEach(it => {
-      if (itemPool(it) === "manual" && !it.pick && it.titlePack && it.titlePack.topPick) {
-        const cands = getCandidates(it);
-        const patch = { pick: "use", writeQueue: "write", pickedAt: now, synced: false };
-        if (cands.length) { patch.selectedTitles = [cands[0].text]; patch.selectedSource = "auto_pick_1"; patch.titleSynced = false; }
-        const bc = getBriefConfig(it);
-        if (typeof it.writingBrief !== "string" && bc.defText) patch.writingBrief = bc.defText;
-        Object.assign(it, patch);
-        dm[it.id] = Object.assign({}, dm[it.id] || {}, patch);
-        cnt++;
-      }
-    });
-    if (cnt) { saveDirty(day); scheduleFlush(day); renderAll(); toast(`已预选 ${cnt} 条 AI 推荐选题`); }
+  function togglePreferTopSort() {
+    state.preferTopSort = !state.preferTopSort;
+    renderTopPickBar();
+    renderViewTools();
+    renderList();
+    toast(state.preferTopSort ? "已按 AI 推荐与 T0 优先排序（未改动采用状态）" : "已恢复原顺位");
+  }
+  $("#btn-apply-top").onclick = togglePreferTopSort;
+  $("#btn-prefer-top").onclick = togglePreferTopSort;
+
+  $("#dir-filter").onchange = (e) => {
+    state.dirFilter = e.target.value || "all";
+    renderViewTools();
+    renderList();
+  };
+  $("#btn-fold-clusters").onclick = () => {
+    state.foldClusters = !state.foldClusters;
+    try { localStorage.setItem(LS_FOLD_CLUSTERS, state.foldClusters ? "1" : "0"); } catch (_) {}
+    renderViewTools();
+    renderList();
+    toast(state.foldClusters ? "已开启按同事件簇折叠" : "已展开全部条目");
+  };
+  $("#btn-auto-scroll").onclick = () => {
+    state.autoScroll = !state.autoScroll;
+    try { localStorage.setItem(LS_AUTO_SCROLL, state.autoScroll ? "1" : "0"); } catch (_) {}
+    renderViewTools();
+    toast(state.autoScroll ? "连刷滚动已开：点「不要」后自动滚向下一待批" : "连刷滚动已关");
   };
 
   $("#btn-confirm-auto").onclick = () => {
-    const day = state.day; if (!day || !state.dayDocs[day]) return;
-    const now = new Date().toISOString();
-    const dm = getDirty(day);
-    const autoItems = state.items.filter(i => itemPool(i) === "auto");
-    autoItems.filter(i => i.pick === "use" && !i.dispatchStatus).forEach(it => {
-      it.dispatchStatus = "ready";
-      dm[it.id] = Object.assign({}, dm[it.id] || {}, { pick: "use", dispatchStatus: "ready", pickedAt: it.pickedAt || now });
-    });
-    saveDirty(day);
-    const meta = Object.assign({}, state.dayDocs[day].autoPool || {}, { count: autoItems.length, readyToDispatch: true, confirmedAt: now });
-    state.dayDocs[day].autoPool = meta; setDirtyMetaKey(day, "autoPool", meta);
-    renderAutoBar(); renderList(); flushDay(day); toast("已确认提交给 Bot");
+    confirmAutoPoolNow();
+    toast("已确认提交给 Bot");
   };
 
-  $("#btn-add-link").onclick = () => { $("#add-url").value = ""; $("#add-title").value = ""; $("#add-modal").hidden = false; };
+  $("#btn-add-link").onclick = () => {
+    $("#add-url").value = "";
+    $("#add-title").value = "";
+    const defPool = ["manual", "auto", "self"].includes(state.pool) ? state.pool : "manual";
+    const rad = document.querySelector(`input[name="add-pool"][value="${defPool}"]`);
+    if (rad) rad.checked = true;
+    $("#add-modal").hidden = false;
+  };
   $("#btn-close-add").onclick = () => { $("#add-modal").hidden = true; };
   $("#add-modal").onclick = e => { if (e.target.id === "add-modal") $("#add-modal").hidden = true; };
   $("#btn-submit-add").onclick = () => {
@@ -2305,10 +3146,11 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     const day = state.day; if (!day) return;
     const now = new Date().toISOString();
     const id = `${day}-c${Date.now().toString().slice(-4)}`;
-    const targetPool = state.pool === "self" ? "self" : "manual";
+    const chosenPool = document.querySelector('input[name="add-pool"]:checked')?.value || (["manual", "auto", "self"].includes(state.pool) ? state.pool : "manual");
     const newItem = {
-      id, date: day, order: state.items.length + 1, pool: targetPool, custom: true,
-      ...(targetPool === "self" ? { selfAccountOnly: true } : {}),
+      id, date: day, order: state.items.length + 1, pool: chosenPool, custom: true,
+      ...(chosenPool === "self" ? { selfAccountOnly: true } : {}),
+      ...(chosenPool === "auto" ? { dispatchStatus: "" } : {}),
       kind: "临时加题", dir: "手工补录", side: "",
       title: title || `临时链接 · ${shortHost(url)}`, alt: "", first: day, place: "", speaker: "", story: "",
       sources: [{ name: shortHost(url), url }], primaryUrl: url,
@@ -2320,13 +3162,30 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     saveDirtyNew(day);
     scheduleFlush(day);
     $("#add-modal").hidden = true;
-    state.pool = targetPool;
+    state.pool = chosenPool;
     renderAll();
-    toast(title ? "已加入今日已采用" : "已加入并标为待算标题");
+    const pName = { manual: "手动池", auto: "自动池", self: "自用池" }[chosenPool] || chosenPool;
+    toast(title ? `已加入${pName}今日已采用` : `已加入${pName}并标为待算标题`);
   };
 
+  $("#btn-next-pending").onclick = () => scrollToNextPending(null);
   $("#btn-scroll-top").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-  $("#btn-refresh").onclick = () => { if (state.day) delete state.dayDocs[state.day]; boot(true); };
+  $("#sync-indicator").onclick = async () => {
+    if (!state.day) return;
+    if (hasPending(state.day)) {
+      await ensureFlushedBeforeNav(state.day);
+      if (!state.syncError[state.day]) toast("全部更改已同步 ✓");
+    } else {
+      toast("当前已全部同步 ✓");
+    }
+  };
+  $("#btn-refresh").onclick = async () => {
+    if (state.day) {
+      await ensureFlushedBeforeNav(state.day);
+      delete state.dayDocs[state.day];
+    }
+    boot(true);
+  };
   $("#btn-setup").onclick = () => { $("#setup").hidden = !$("#setup").hidden; $("#inp-token").value = state.token; $("#inp-repo").value = state.repo; $("#btn-cancel-cfg").hidden = false; };
   $("#btn-cancel-cfg").onclick = () => { $("#setup").hidden = true; };
   $("#btn-save-cfg").onclick = async () => {
@@ -2338,6 +3197,54 @@ article.card.self-item .cand-btn.picked { background: color-mix(in srgb, var(--s
     state.dayDocs = {}; state.dayShas = {};
     await boot(true);
   };
+
+  // 桌面端键盘流快捷键（j/k 切卡, u 采用, s 跳过, e 原地改当前卡标题；输入框/弹窗内自动禁用）
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable)) return;
+    if (!$("#export-modal").hidden || !$("#add-modal").hidden || !$("#setup").hidden) return;
+    const k = String(e.key || "").toLowerCase();
+    if (!["j", "k", "u", "s", "e"].includes(k)) return;
+    const cards = [...document.querySelectorAll("article.card[data-id]")];
+    if (!cards.length) return;
+    e.preventDefault();
+    let curIdx = state.focusedId ? cards.findIndex(c => c.dataset.id === state.focusedId) : -1;
+    if (k === "j") {
+      const nextIdx = curIdx < 0 ? 0 : Math.min(cards.length - 1, curIdx + 1);
+      setFocusedCard(cards[nextIdx].dataset.id, true);
+      return;
+    }
+    if (k === "k") {
+      const prevIdx = curIdx <= 0 ? 0 : curIdx - 1;
+      setFocusedCard(cards[prevIdx].dataset.id, true);
+      return;
+    }
+    if (curIdx < 0) {
+      curIdx = Math.max(0, cards.findIndex(c => c.getBoundingClientRect().top >= 60));
+      setFocusedCard(cards[curIdx].dataset.id, false);
+    }
+    const targetId = cards[curIdx].dataset.id;
+    const it = state.items.find(x => x.id === targetId);
+    if (!it) return;
+    if (k === "u") {
+      adoptItem(it);
+    } else if (k === "s") {
+      skipItem(it);
+    } else if (k === "e") {
+      const ui = getUi(it.id);
+      if (it.pick !== "use") adoptItem(it);
+      ui.editingIdx = 0;
+      ui.editDraft = resolveFinalTitles(it)[0] || "";
+      ui.autoFocusEdit = true;
+      const cardEl = document.querySelector(`article.card[data-id="${CSS.escape(it.id)}"]`);
+      if (cardEl) {
+        const nextCard = buildCard(it);
+        nextCard.classList.add("kb-focus");
+        cardEl.replaceWith(nextCard);
+      }
+    }
+  });
 
   function flushAllPendingNow() {
     Object.keys(state.timers).forEach(d => {
