@@ -267,6 +267,7 @@ article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--
 .cand-meta .star { color: var(--pencil); font-weight: 600; font-family: var(--sans); }
 .cand-meta .hot { color: var(--warn); font-weight: 600; font-family: var(--sans); }
 .cand-meta .bdg { background: var(--sheet); border: 1px solid var(--rule); padding: 0 5px; border-radius: 4px; font-family: var(--sans); }
+.cand-meta .warn-bdg { background: #fff3cd; color: #8a4b00; border: 1px solid #f0c36d; padding: 0 5px; border-radius: 4px; font-family: var(--sans); font-weight: 600; cursor: help; }
 .cand-acts { display: flex; gap: 4px; flex: 0 0 auto; margin-left: auto; }
 
 /* 自由乐高拼装器 */
@@ -495,7 +496,7 @@ article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--
         <label><input type="radio" name="exp-pool" value="manual" checked> 仅手动池</label>
         <label><input type="radio" name="exp-pool" value="auto"> 仅自动池</label>
         <label><input type="radio" name="exp-pool" value="self"> 仅自用池</label>
-        <label><input type="radio" name="exp-pool" value="all"> 全部已选</label>
+        <label><input type="radio" name="exp-pool" value="all"> 全部已选(不含自用)</label>
         <label><input type="checkbox" id="opt-inc-backup"> 包含备选暂存</label>
         <label><input type="checkbox" id="opt-split-multi"> 同条2标题拆成两号</label>
         <label><input type="checkbox" id="opt-blank-line"> 条间加空行</label>
@@ -656,30 +657,30 @@ article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--
 
   function defaultCandTag(idx, total) {
     if (total >= 4) return ["老板悬念", "具象藏锋", "大悬念", "夸张拉满"][idx] || "备选";
-    return ["悬念型", "极致夸张型", "老板原生风格"][idx] || "备选";
+    return ["老板悬念", "大悬念", "夸张拉满"][idx] || "备选";
   }
 
   function isExaggeratedCand(c, total) {
     const tag = String(c && c.tag || "").trim();
-    if (tag === "极致夸张型" || tag === "夸张拉满") return true;
+    if (tag === "夸张拉满" || tag === "极致夸张型") return true;
     if (tag) return false;
-    return total === 3 ? c.rank === 2 : c.rank === 4;
+    return total === 3 ? c.rank === 3 : c.rank === 4;
   }
 
   function isStarredCand(c, total) {
     const tag = String(c && c.tag || "").trim();
-    if (tag === "极致夸张型" || tag === "夸张拉满" || tag === "大悬念") return false;
-    if (tag === "悬念型" || tag === "老板原生风格" || tag === "老板悬念" || tag === "具象藏锋") return true;
-    return total === 3 ? (c.rank === 1 || c.rank === 3) : c.rank <= 2;
+    if (tag === "夸张拉满" || tag === "极致夸张型" || tag === "大悬念") return false;
+    if (tag === "老板悬念" || tag === "具象藏锋" || tag === "悬念型" || tag === "老板原生风格") return true;
+    return total === 3 ? c.rank === 1 : c.rank <= 2;
   }
 
   function candRoleClass(c, total) {
     const tag = String(c && c.tag || "").trim();
-    if (tag === "极致夸张型" || tag === "夸张拉满") return "role-exag";
-    if (tag === "老板原生风格" || tag === "具象藏锋") return "role-boss";
-    if (tag === "悬念型" || tag === "老板悬念" || tag === "大悬念") return "role-suspense";
-    if (total === 3) return c.rank === 2 ? "role-exag" : (c.rank === 3 ? "role-boss" : "role-suspense");
-    return c.rank === 4 ? "role-exag" : (c.rank === 2 ? "role-boss" : "role-suspense");
+    if (tag === "夸张拉满" || tag === "极致夸张型") return "role-exag";
+    if (tag === "老板悬念" || tag === "老板原生风格" || tag === "具象藏锋") return "role-boss";
+    if (tag === "大悬念" || tag === "悬念型") return "role-suspense";
+    if (total === 3) return c.rank === 3 ? "role-exag" : (c.rank === 2 ? "role-suspense" : "role-boss");
+    return c.rank === 4 ? "role-exag" : (c.rank === 3 ? "role-suspense" : "role-boss");
   }
 
   function normalizeSeriesTag(raw) {
@@ -716,7 +717,7 @@ article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--
     const rawList = tp.candidates.filter(c => (typeof c === "string" ? c.trim() : (c && (c.text || c.title || "").trim())));
     const total = rawList.length;
     return rawList.map((c, idx) => {
-      if (typeof c === "string") return { rank: idx + 1, text: c.trim(), tag: defaultCandTag(idx, total), chars: c.trim().length, badges: [] };
+      if (typeof c === "string") return { rank: idx + 1, text: c.trim(), tag: defaultCandTag(idx, total), chars: c.trim().length, badges: [], lint: "", lintWarnings: [] };
       const text = (c.text || c.title || "").trim();
       return {
         rank: c.rank || idx + 1,
@@ -724,6 +725,8 @@ article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--
         tag: c.tag || defaultCandTag(idx, total),
         chars: c.chars || text.length,
         badges: Array.isArray(c.badges) ? c.badges : [],
+        lint: String(c.lint || ""),
+        lintWarnings: Array.isArray(c.lintWarnings) ? c.lintWarnings.filter(Boolean) : [],
       };
     }).filter(c => c.text);
   }
@@ -1885,6 +1888,13 @@ article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--
           else if (isExaggeratedCand(c, cands.length)) cm.append(el("span", "hot", `🔥 #${c.rank} ${c.tag}`));
           else cm.append(el("span", null, `#${c.rank} ${c.tag}`));
           cm.append(el("span", null, `${c.chars}字`));
+          if (c.lint === "WARN" || (c.lintWarnings && c.lintWarnings.length)) {
+            const warnList = Array.isArray(c.lintWarnings) ? c.lintWarnings : [];
+            const isNumLeak = warnList.some(w => String(w).includes("数字"));
+            const wb = el("span", "warn-bdg", isNumLeak ? "⚠ 数字泄底?" : "⚠ 提醒");
+            if (warnList.length) wb.title = warnList.join("；");
+            cm.append(wb);
+          }
           (c.badges || []).slice(0, 2).forEach(b => cm.append(el("span", "bdg", b)));
 
           const cActs = el("div", "cand-acts");
@@ -2232,9 +2242,9 @@ article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--
       const b1 = el("button", null, "📋 复制 --only-reroll 指令");
       b1.type = "button";
       b1.onclick = async () => {
-        const cmd = `python -X utf8 scripts/prepare_title_batches.py --date ${state.day} --only-reroll`;
+        const cmd = `python -X utf8 scripts/prepare_title_batches.py --date ${state.day} --pull --only-reroll`;
         await copyTextToClipboard(cmd);
-        toast("已复制 --only-reroll 补算指令");
+        toast("已复制 --pull --only-reroll 补算指令");
       };
       btns.append(b1);
     }
@@ -2242,9 +2252,9 @@ article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--
       const b2 = el("button", null, "📋 复制 --only-picked 指令");
       b2.type = "button";
       b2.onclick = async () => {
-        const cmd = `python -X utf8 scripts/prepare_title_batches.py --date ${state.day} --only-picked`;
+        const cmd = `python -X utf8 scripts/prepare_title_batches.py --date ${state.day} --pull --only-picked --only-missing`;
         await copyTextToClipboard(cmd);
-        toast("已复制 --only-picked 补算指令");
+        toast("已复制 --pull --only-picked --only-missing 补算指令");
       };
       btns.append(b2);
     }
@@ -2637,13 +2647,17 @@ article.card.self-item .cand-card.picked { background: color-mix(in srgb, var(--
   }
 
   // === 甲方纯净导出逻辑（含零依赖纯前端 .docx ZIP 生成器！） ===
-  function getExportPicked(pool, includeBackup = false) {
+  function getExportPicked(pool, includeBackup = false, includeSelf = false) {
     return state.items
-      .filter(it =>
-        it.pick === "use" &&
-        (pool === "all" || itemPool(it) === pool) &&
-        (includeBackup || it.writeQueue !== "backup")
-      )
+      .filter(it => {
+        if (it.pick !== "use") return false;
+        if (!includeBackup && it.writeQueue === "backup") return false;
+        const isSelfOnly = Boolean(it.selfAccountOnly || itemPool(it) === "self");
+        if (pool === "self") return isSelfOnly;
+        if (pool !== "all" && itemPool(it) !== pool) return false;
+        if (!includeSelf && isSelfOnly) return false;
+        return true;
+      })
       .sort((a, b) => {
         const ba = isBackupItem(a) ? 1 : 0;
         const bb = isBackupItem(b) ? 1 : 0;
